@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Habit Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120f1d;--card:#1c1830;--line:#2f2a4d;--tx:#ece9fb;--mut:#8f89b3;--gold:#ffb454;--vio:#8b7bff;--pink:#ff6fae;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:dark;background:var(--bg)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#2a1f55 0%,transparent 60%),var(--bg);color:var(--tx);font-family:'Bricolage Grotesque',system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:28px;font-weight:800;margin:0;letter-spacing:-.02em}
+.top{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+#gear{background:var(--card);border:1px solid var(--line);color:var(--tx);width:42px;height:42px;border-radius:12px;font-size:20px;cursor:pointer;flex:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.panel[hidden]{display:none}
+.panel h2{margin:0 0 6px;font-size:17px}
+.panel p{margin:0 0 12px;color:var(--mut);font-size:14px;line-height:1.45}
+#rst{background:#3a1830;border:1px solid var(--pink);color:var(--pink);border-radius:12px;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer;width:100%}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.nav button,.nav input{background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:12px;height:42px;font:inherit}
+.nav button{width:42px;font-size:18px;cursor:pointer}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav input{flex:1;text-align:center;padding:0 8px;color-scheme:dark}
+.hero{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,#251f4a,#1c1830);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:url(#g);transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:800}
+.hero p{margin:0;color:var(--mut);font-size:14px;line-height:1.45}
+.hero strong{display:block;color:var(--tx);font-size:19px;margin-bottom:3px}
+ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+li{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;transition:border-color .3s,background .3s}
+li.done{border-color:#ffb45466;background:#241f33}
+li.done .nm{color:var(--mut);text-decoration:line-through;text-decoration-color:#ffb45499}
+.chk{position:relative;width:34px;height:34px;flex:none;border-radius:11px;border:2px solid #4a4478;background:transparent;cursor:pointer;padding:0;transition:all .25s}
+li.done .chk{background:var(--gold);border-color:var(--gold);transform:scale(1.04)}
+.chk svg{position:absolute;inset:5px;width:20px;height:20px}
+.chk path{fill:none;stroke:#2a1a00;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .08s}
+li.done .chk path{stroke-dashoffset:0}
+.nm{flex:1;font-size:16px;font-weight:600;word-break:break-word}
+.del{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:6px;opacity:.6}
+.del:hover{color:var(--pink);opacity:1}
+.sp{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;pointer-events:none;animation:fly .6s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.add{display:flex;gap:8px;margin-bottom:22px}
+.add input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:14px;padding:0 14px;height:46px;font:inherit;font-size:16px}
+.add input:focus,.nav input:focus{outline:2px solid var(--vio);outline-offset:1px}
+.add button{background:var(--vio);color:#120f1d;border:0;border-radius:14px;padding:0 18px;font:inherit;font-weight:800;cursor:pointer}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;border:1px dashed var(--line);border-radius:16px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ch h2{margin:0;font-size:17px}
+.tabs{display:flex;gap:4px}
+.tabs button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+.tabs button.on{background:var(--vio);border-color:var(--vio);color:#120f1d;font-weight:800}
+#cv{width:100%;height:auto;display:block;touch-action:manipulation}
+.tip{color:var(--mut);font-size:13px;min-height:18px;margin-top:6px}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ring svg{width:100%;height:100%}
+.hero p{flex:1;min-width:0}
+.scr{margin-left:auto;flex:none;width:104px;background:#150f2a;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.sl{display:block;font-size:11px;color:var(--mut);line-height:1.25;margin-bottom:6px}
+.sv{background:none;border:0;color:var(--gold);font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding:2px 0;width:100%}
+.se{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.se[hidden]{display:none}
+.se input{min-width:0;width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:8px;height:34px;text-align:center;font:inherit;font-size:14px}
+.se button{grid-column:1/3;background:var(--vio);color:#120f1d;border:0;border-radius:8px;height:32px;font:inherit;font-weight:800;cursor:pointer}
+@media (max-width:420px){.hero{gap:10px;padding:14px}.ring{width:76px;height:76px}.ring b{font-size:19px}.hero strong{font-size:16px}.scr{width:96px;padding:8px}}
+.pb{display:block;width:100%;background:var(--vio);color:#120f1d;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:800;cursor:pointer;margin-bottom:8px}
+.pb.alt{background:transparent;color:var(--vio);border:1px solid var(--vio)}
+.bm{font-size:13px;color:var(--gold);min-height:16px;margin:2px 0 8px;line-height:1.4}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:0;margin-bottom:6px}
+#bt{width:100%;height:90px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px monospace;margin:8px 0}
+.panel hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.tb[hidden]{display:none}
+#gear{font-size:24px;font-weight:800;line-height:1;padding:0}
+.mwrap{position:relative;flex:none}
+.menu{position:absolute;top:48px;left:0;z-index:20;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 34px #000a}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);font:inherit;font-size:15px;font-weight:600;padding:11px 12px;border-radius:9px;cursor:pointer}
+.menu button.on{background:#2a2450;color:var(--gold)}
+.menu button:hover{background:#262046}
+#wkFrame{display:block;width:100%;height:560px;border:0;border-radius:14px;background:transparent}
+.msep{height:1px;background:var(--line);margin:5px 4px}
+#habitView[hidden],#weightView[hidden]{display:none}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:12px;margin-bottom:16px}
+.wtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wl{font-size:13px;font-weight:600;color:var(--mut)}
+.wdate{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px}
+.wdate button,.wdate input{background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:12px;height:44px;font:inherit;color-scheme:dark}
+.wdate button{font-size:18px;cursor:pointer}
+.wdate button:disabled{opacity:.3;cursor:default}
+.wdate input{text-align:center;min-width:0;padding:0 8px}
+.wwt{position:relative}
+.wwt input{width:100%;height:56px;background:var(--bg);border:1px solid var(--line);border-radius:12px;color:var(--tx);font:800 26px 'Bricolage Grotesque',system-ui,sans-serif;padding:0 56px 0 14px}
+.wwt input:focus,.wdate input:focus{outline:2px solid var(--vio);outline-offset:1px}
+.wunit{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:15px;font-weight:600;pointer-events:none}
+#wsave{background:var(--vio);color:#120f1d;border:0;border-radius:12px;height:50px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+#wsave:disabled{opacity:.55}
+.wmsg{font-size:13px;color:var(--mut);margin:0;line-height:1.4}
+.wmsg:empty{display:none}
+.wmsg.ok{color:var(--gold)}
+.wmsg.err{color:var(--pink)}
+.wstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:16px}
+.ws{padding:14px 12px;min-width:0}
+.ws+.ws{border-left:1px solid var(--line)}
+.wk{font-size:12px;color:var(--mut);font-weight:600}
+.wv{font-size:24px;font-weight:800;margin-top:6px;white-space:nowrap;letter-spacing:-.01em}
+.wv small{font-size:12px;color:var(--mut);font-weight:600;margin-left:3px}
+.wsub{font-size:12px;color:var(--mut);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wlist{margin-top:16px}
+.wlist h2{margin:0 0 8px;font-size:17px}
+.wr{display:grid;grid-template-columns:minmax(0,1fr) auto 54px 76px;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.wdt{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr b{font-weight:800;font-size:15px}
+.wr b small{color:var(--mut);font-weight:600;font-size:11px;margin-left:3px}
+.wdl{color:var(--mut);font-size:12px;text-align:right}
+.wdel{background:none;border:1px solid transparent;color:var(--mut);font:inherit;font-size:12px;font-weight:600;min-height:32px;border-radius:8px;padding:0 6px;cursor:pointer}
+.wdel.armed{color:var(--pink);border-color:var(--pink);font-weight:800}
+.wempty{color:var(--mut);margin:0;padding:12px 0;font-size:14px}
+.wmore{margin-top:10px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+@media (max-width:420px){.wv{font-size:20px}.wr{grid-template-columns:minmax(0,1fr) auto 44px 70px}}
+.acct input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:12px;height:44px;padding:0 12px;font:inherit;font-size:15px;margin-bottom:8px}
+.acct input:focus{outline:2px solid var(--vio);outline-offset:1px}
+.arow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.panel p.asy{margin:0 0 8px;font-size:14px}
+.panel p.asy b{color:var(--tx)}
+.acct [hidden]{display:none}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.panel .ph h2{margin:0;font-size:20px}
+#pclose{background:none;border:1px solid var(--line);color:var(--tx);width:38px;height:38px;border-radius:10px;font-size:17px;line-height:1;cursor:pointer}
+#pclose:hover{border-color:var(--vio)}
+#wclear{background:none;border:1px solid var(--line);color:var(--mut);border-radius:12px;height:44px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+#wclear.armed{border-color:var(--pink);color:var(--pink);font-weight:800}
+.wclear{background:none;border:1px solid var(--pink);color:var(--pink);border-radius:12px;height:44px;font:inherit;font-weight:700;cursor:pointer}
+.wclear[hidden],.wconf[hidden]{display:none}
+.wconf{background:#2a1530;border:1px solid var(--pink);border-radius:14px;padding:12px;display:grid;gap:10px}
+.wconf span{font-size:14px;line-height:1.4}
+.wconf .arow button{height:42px;border-radius:10px;font:inherit;font-weight:800;cursor:pointer;border:1px solid var(--pink)}
+#wyes{background:var(--pink);color:#120f1d}
+#wno{background:none;color:var(--tx);border-color:var(--line)!important}
+.edt{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:6px;opacity:.75;line-height:1}
+.edt:hover{color:var(--gold);opacity:1}
+.nmi{flex:1;min-width:0;height:40px;background:var(--bg);border:1px solid var(--vio);border-radius:10px;color:var(--tx);font:inherit;font-size:16px;padding:0 10px}
+.nmi:focus{outline:2px solid var(--vio);outline-offset:1px}
+.eok,.eno{flex:none;width:40px;height:40px;border-radius:10px;font-size:18px;font-weight:800;cursor:pointer;line-height:1}
+.eok{background:var(--gold);color:#2a1a00;border:0}
+.eno{background:none;color:var(--tx);border:1px solid var(--line)}
+.nw{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.nw .nm{flex:none}
+.rsn{background:none;border:0;padding:0;margin:0;text-align:left;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;opacity:.85;word-break:break-word}
+.rsn.has{color:var(--gold);text-decoration:none;font-style:italic;opacity:1}
+.rsn[hidden]{display:none}
+.rl{font-size:12px;color:var(--mut);word-break:break-word}
+.nw .nmi{flex:none;width:100%;height:38px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="mwrap">
+      <button id="gear" aria-label="Menu" aria-haspopup="true" aria-expanded="false">⋮</button>
+      <div class="menu" id="menu" hidden>
+        <button type="button" data-v="habit" class="on">Habit Tracker</button>
+        <button type="button" data-v="weight">Weight Tracker</button>
+        <button type="button" data-v="workout">Workout Tracker</button>
+        <div class="msep"></div>
+        <button type="button" data-v="settings">Settings</button>
+      </div>
+    </div>
+    <h1 id="h1">Habit Tracker</h1>
+  </div>
+  <div class="panel" id="panel" hidden>
+    <div class="ph"><h2>Settings</h2><button id="pclose" type="button" aria-label="Close settings">✕</button></div>
+    <div class="acct">
+      <h2>Account and sync</h2>
+      <div id="aoff">
+        <p>Optional. Log in with your email to keep your data in sync on all your devices. Cloud sync is not set up in this version.</p>
+        <button class="lnk" id="afbt" type="button">Set up cloud sync</button>
+        <div id="afb" hidden>
+          <p>Paste the apiKey and projectId from your Firebase web app settings.</p>
+          <input id="afk" placeholder="apiKey" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <input id="afp" placeholder="projectId" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button class="pb" id="afs" type="button">Save and continue</button>
+        </div>
+      </div>
+      <div id="ain" hidden>
+        <p>Optional. Log in to keep your habits and weights in sync across devices. The app works fine without an account.</p>
+        <input id="aem" type="email" placeholder="Email" autocomplete="email" autocapitalize="off">
+        <input id="apw" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+        <div class="arow"><button class="pb" id="ali" type="button">Log in</button><button class="pb alt" id="asu" type="button">Create account</button></div>
+        <button class="lnk" id="afg" type="button">Forgot password?</button>
+      </div>
+      <div id="aon" hidden>
+        <p class="asy">Signed in as <b id="aemail"></b></p>
+        <p class="asy" id="async"></p>
+        <div class="arow"><button class="pb" id="asn" type="button">Sync now</button><button class="pb alt" id="alo" type="button">Log out</button></div>
+      </div>
+      <div class="bm" id="amsg" role="status" aria-live="polite"></div>
+    </div>
+    <hr>
+    <h2>Backup</h2>
+    <p>Save a copy of all your habits, history, screen time and weights to your phone, so you can recover them if the app loses its data.</p>
+    <button class="pb" id="bk" type="button">Save backup to phone</button>
+    <button class="pb alt" id="rs" type="button">Restore from backup file</button>
+    <input type="file" id="rf" accept=".json,application/json" hidden>
+    <div class="bm" id="bmsg"></div>
+    <button class="lnk" id="tl" type="button">Text backup (copy and paste)</button>
+    <div class="tb" id="tbox" hidden>
+      <textarea id="bt" aria-label="Backup text" placeholder="Backup text appears here. Paste a backup here to restore it."></textarea>
+      <button class="pb alt" id="tc" type="button">Copy backup text</button>
+      <button class="pb alt" id="tr" type="button">Restore from this text</button>
+    </div>
+    <hr>
+    <h2>Reset</h2>
+    <p>Reset progress erases all your habits, weights and history and returns the app to a fresh start. This can't be undone.</p>
+    <button id="rst" type="button">Reset progress</button>
+  </div>
+  <div id="habitView">
+  <div class="nav">
+    <button id="prev" aria-label="Previous day">‹</button>
+    <input type="date" id="dp" aria-label="Pick a day">
+    <button id="next" aria-label="Next day">›</button>
+  </div>
+  <div class="hero">
+    <div class="ring">
+      <svg width="96" height="96" viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb454"/><stop offset="1" stop-color="#ff6fae"/></linearGradient></defs>
+      <circle class="bg" cx="48" cy="48" r="40"/><circle class="fg" id="fg" cx="48" cy="48" r="40" stroke-dasharray="251.3" stroke-dashoffset="251.3"/></svg>
+      <b id="pct">0%</b>
+    </div>
+    <p><strong id="ttl"></strong><span id="sub"></span></p>
+    <div class="scr"><span class="sl" id="sl">Today's screen time</span><button class="sv" id="sv" type="button">Add</button>
+      <div class="se" id="se" hidden><input id="sh" type="number" min="0" max="24" placeholder="hrs" inputmode="numeric" aria-label="Hours"><input id="sm" type="number" min="0" max="60" placeholder="min" inputmode="numeric" aria-label="Minutes"><button id="ss" type="button">Save</button></div>
+    </div>
+  </div>
+  <ul id="list"></ul>
+  <form class="add" id="f" onsubmit="return false">
+    <input id="in" placeholder="New habit, e.g. Wake up at 5 am" maxlength="60" autocomplete="off">
+    <button id="addb" type="button">Add habit</button>
+  </form>
+  <div class="chart">
+    <div class="ch"><h2>Your progress</h2><div class="tabs" id="tabs"></div></div>
+    <svg id="cv" viewBox="0 0 520 220"></svg>
+    <div class="tip" id="tip">Tap a point to open that day.</div>
+  </div>
+  </div>
+  <div id="weightView" hidden>
+    <form class="wcard" id="wform" autocomplete="off" novalidate>
+      <div class="wtop"><span class="wl">Log your weight</span><div class="tabs" id="wunits"></div></div>
+      <div class="wdate">
+        <button type="button" id="wprev" aria-label="Previous day">‹</button>
+        <input type="date" id="wdate" aria-label="Date">
+        <button type="button" id="wnext" aria-label="Next day">›</button>
+      </div>
+      <label class="wwt"><input id="wweight" type="text" inputmode="decimal" maxlength="7" placeholder="0.0" aria-label="Weight"><span class="wunit" id="wunit">kg</span></label>
+      <button type="submit" id="wsave">Save weight</button>
+      <button type="button" class="wclear" id="wclear" hidden>Clear weight for this day</button>
+      <div class="wconf" id="wconf" hidden role="alertdialog" aria-live="assertive"><span id="wconft"></span><div class="arow"><button type="button" id="wyes">Yes, clear it</button><button type="button" id="wno">Cancel</button></div></div>
+      <button type="button" id="wclear" hidden>Clear weight for this day</button>
+      <p class="wmsg" id="whint"></p>
+      <p class="wmsg" id="wmsg" role="status" aria-live="polite"></p>
+    </form>
+    <div class="wstats" id="wstats"></div>
+    <div class="chart">
+      <div class="ch"><h2>Weight trend</h2><div class="tabs" id="wtabs"></div></div>
+      <svg id="wcv" viewBox="0 0 520 220"></svg>
+      <div class="tip" id="wtip">Tap a point to see that day.</div>
+    </div>
+    <div class="wlist">
+      <h2>Entries</h2>
+      <p class="wempty" id="wempty">Nothing logged yet. Your weigh-ins will be listed here, newest first.</p>
+      <div id="wlist"></div>
+      <button class="wmore" id="wmore" type="button" hidden>Show all</button>
+    </div>
+  </div>
+  <div id="workoutView" hidden><iframe id="wkFrame" title="Workout Tracker"></iframe></div>
+</div>
+<script>
+/* Cloud sync (optional). To bake in your Firebase project, fill these two values. */
+var FB={apiKey:'AIzaSyBfng-gvp4u8Cyxt_MneLkfaTD15fK_z9Q',projectId:'traker-486b8'},AUTH=null;
+var KEY='habit-tracker-v1',S={habits:[],log:{},screen:{},weight:{},reasons:{},wk:WKB(),m:{}},range=7;
+try{var raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
+S.screen=S.screen||{};S.weight=S.weight||{};S.reasons=S.reasons||{};S.m=S.m||{};S.wk=cleanWk(S.wk);
+try{var fo=JSON.parse(localStorage.getItem('habit-tracker-fb')||'null');if(fo&&!FB.apiKey&&fo.apiKey&&fo.projectId)FB={apiKey:fo.apiKey,projectId:fo.projectId};AUTH=JSON.parse(localStorage.getItem('habit-tracker-auth')||'null')}catch(e){}
+function touch(k){S.m=S.m||{};S.m[k]=Math.max(Date.now(),(S.m[k]||0)+1)}
+function fmt(m){var h=Math.floor(m/60),n=m%60;return h?(n?h+'h '+n+'m':h+'h'):n+'m'}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){persist();if(AUTH)queueSync()}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function shift(s,n){var d=parse(s);d.setDate(d.getDate()+n);return ymd(d)}
+var today=ymd(new Date()),sel=today;
+function active(d){return S.habits.filter(function(h){return h.created<=d&&(!h.removed||h.removed>d)})}
+function stat(d){var a=active(d),l=S.log[d]||[],n=a.filter(function(h){return l.indexOf(h.id)>-1}).length;return{n:n,t:a.length,p:a.length?Math.round(n/a.length*100):null}}
+function $(i){return document.getElementById(i)}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function burst(el){var cols=['#ffb454','#ff6fae','#8b7bff','#ece9fb'];for(var i=0;i<10;i++){var s=document.createElement('i');s.className='sp';var a=i/10*6.283,r=26+Math.random()*14;s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r+'px');s.style.background=cols[i%4];el.appendChild(s);setTimeout(function(n){return function(){n.remove()}}(s),650)}}
+function toggle(id,btn){var l=S.log[sel]||(S.log[sel]=[]),i=l.indexOf(id);if(i>-1)l.splice(i,1);else{l.push(id);burst(btn)}touch('l|'+sel);save();render(true)}
+function render(keep){
+  $('dp').value=sel;$('dp').max=today;$('next').disabled=sel>=today;
+  var st=stat(sel),a=active(sel),l=S.log[sel]||[];
+  var sm=S.screen[sel];$('se').hidden=true;$('sv').hidden=false;
+  $('sl').textContent=sel===today?"Today's screen time":'Screen time, '+parse(sel).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+  $('sv').textContent=sm==null?'Add':fmt(sm);
+  $('pct').textContent=(st.p||0)+'%';
+  $('fg').style.strokeDashoffset=251.3*(1-(st.p||0)/100);
+  var isT=sel===today,label=isT?'Today':sel===shift(today,-1)?'Yesterday':parse(sel).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'});
+  $('ttl').textContent=label;
+  var miss=st.t-st.n;
+  $('sub').textContent=!st.t?'No habits yet. Add your first one below.':st.n===st.t?'All '+st.t+' habits done. Great work!':st.n+' of '+st.t+' done'+(isT?'. '+miss+' to go.':'. You missed '+miss+'.');
+  var ul=$('list');
+  if(!keep||ul.children.length!==a.length||ul.querySelector('.empty')){ul.innerHTML=''}
+  if(!a.length){ul.innerHTML='<div class="empty">Nothing to track on this day.</div>'}
+  else{
+    a.forEach(function(h,i){
+      var d=l.indexOf(h.id)>-1,li=ul.children[i];
+      if(!li||li.dataset.id!==h.id){
+        li=document.createElement('li');li.dataset.id=h.id;
+        li.innerHTML='<button class="chk" aria-label="Mark done"><svg viewBox="0 0 20 20"><path d="M3 10.5l4.5 4.5L17 5"/></svg></button><div class="nw"><span class="nm">'+esc(h.name)+'</span><button class="rsn" type="button"></button></div><button class="edt" aria-label="Edit habit">✎</button><button class="del" aria-label="Remove habit">×</button>';
+        li.querySelector('.chk').onclick=function(){toggle(h.id,this)};
+        li.querySelector('.edt').onclick=function(){startEdit(li,h)};
+        li.querySelector('.rsn').onclick=function(){startReason(li,h)};
+        li.querySelector('.del').onclick=function(){var b=this;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Delete?';b.style.cssText='color:#ff6fae;font-size:13px;font-weight:800;opacity:1';setTimeout(function(){delete b.dataset.arm;b.textContent='×';b.style.cssText=''},3000);return}touch('h|'+h.id);S.habits=S.habits.filter(function(x){return x.id!==h.id});Object.keys(S.reasons).forEach(function(d){delete S.reasons[d][h.id];if(!Object.keys(S.reasons[d]).length)delete S.reasons[d]});Object.keys(S.log).forEach(function(k){S.log[k]=S.log[k].filter(function(id){return id!==h.id})});save();render()};
+        if(ul.children[i])ul.replaceChild(li,ul.children[i]);else ul.appendChild(li);
+      }
+      li.classList.toggle('done',d);fillReason(li,h,d);
+    });
+  }
+  chart();
+}
+function chart(){
+  var days=[],i;for(i=range-1;i>=0;i--)days.push(shift(today,-i));
+  var W=520,H=220,L=36,R=14,T=14,B=28,pw=W-L-R,ph=H-T-B,svg='';
+  svg+='<defs><linearGradient id="ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b7bff" stop-opacity=".45"/><stop offset="1" stop-color="#8b7bff" stop-opacity="0"/></linearGradient></defs>';
+  [0,50,100].forEach(function(v){var y=T+ph*(1-v/100);svg+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#2f2a4d" stroke-dasharray="3 5"/><text x="'+(L-8)+'" y="'+(y+4)+'" fill="#8f89b3" font-size="11" text-anchor="end">'+v+'%</text>'});
+  var pts=days.map(function(d,k){var s=stat(d);return{d:d,p:s.p,x:L+(range>1?k/(range-1):0)*pw,y:s.p==null?null:T+ph*(1-s.p/100)}});
+  var seg=pts.filter(function(p){return p.p!=null});
+  if(seg.length>1){
+    var path=seg.map(function(p,k){return(k?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)}).join(' ');
+    svg+='<path d="'+path+' L'+seg[seg.length-1].x.toFixed(1)+' '+(T+ph)+' L'+seg[0].x.toFixed(1)+' '+(T+ph)+'Z" fill="url(#ar)"/><path d="'+path+'" fill="none" stroke="#8b7bff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  pts.forEach(function(p){
+    if(p.p==null)return;var on=p.d===sel;
+    if(range<=31||on)svg+='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(on?6:3.5)+'" fill="'+(on?'#ffb454':'#8b7bff')+'" stroke="#1c1830" stroke-width="2"/>';
+    svg+='<circle class="hit" data-d="'+p.d+'" cx="'+p.x+'" cy="'+p.y+'" r="13" fill="transparent" style="cursor:pointer"/>';
+  });
+  [0,Math.floor((range-1)/2),range-1].forEach(function(k,j){svg+='<text x="'+pts[k].x+'" y="'+(H-8)+'" fill="#8f89b3" font-size="11" text-anchor="'+(j==0?'start':j==2?'end':'middle')+'">'+parse(days[k]).toLocaleDateString(undefined,{day:'numeric',month:'short'})+'</text>'});
+  if(!seg.length)svg+='<text x="'+W/2+'" y="'+H/2+'" fill="#8f89b3" font-size="13" text-anchor="middle">Add habits to see your progress</text>';
+  $('cv').innerHTML=svg;
+  Array.prototype.forEach.call($('cv').querySelectorAll('.hit'),function(c){c.onclick=function(){sel=c.dataset.d;var s=stat(sel);render();$('tip').textContent=parse(sel).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})+': '+s.n+' of '+s.t+' done ('+s.p+'%)'}});
+}
+function tabs(){$('tabs').innerHTML='';[7,30,90].forEach(function(r){var b=document.createElement('button');b.textContent=r+'d';b.className=r===range?'on':'';b.onclick=function(){range=r;tabs();chart()};$('tabs').appendChild(b)})}
+function reasonOf(id){return(S.reasons[sel]||{})[id]||''}
+function fillReason(li,h,done){var b=li.querySelector('.rsn');if(!b)return;var t=reasonOf(h.id);
+  if(done){b.hidden=true;return}
+  b.hidden=false;b.className='rsn'+(t?' has':'');b.textContent=t?'Reason: '+t:'Add reason (optional)'}
+function startReason(li,h){
+  var day=sel,cur=reasonOf(h.id);li.innerHTML='';li.classList.remove('done');
+  var box=document.createElement('div');box.className='nw';
+  var lb=document.createElement('span');lb.className='rl';lb.textContent='Why did you miss "'+h.name+'"? (optional)';
+  var inp=document.createElement('input');inp.className='nmi';inp.type='text';inp.maxLength=120;inp.value=cur;inp.placeholder='Write a reason, or leave empty';inp.setAttribute('aria-label','Reason');
+  var ok=document.createElement('button');ok.type='button';ok.className='eok';ok.textContent='\u2713';ok.setAttribute('aria-label','Save reason');
+  var no=document.createElement('button');no.type='button';no.className='eno';no.textContent='\u2715';no.setAttribute('aria-label','Cancel');
+  function done(){var v=inp.value.trim();
+    if(v!==cur){var r=S.reasons[day]||(S.reasons[day]={});if(v)r[h.id]=v;else{delete r[h.id];if(!Object.keys(r).length)delete S.reasons[day]}touch('r|'+day+'|'+h.id);save()}
+    render()}
+  ok.onclick=done;no.onclick=function(){render()};
+  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();done()}else if(e.key==='Escape'){render()}};
+  box.appendChild(lb);box.appendChild(inp);li.appendChild(box);li.appendChild(ok);li.appendChild(no);inp.focus()}
+function startEdit(li,h){
+  li.innerHTML='';li.classList.remove('done');
+  var inp=document.createElement('input');inp.className='nmi';inp.type='text';inp.maxLength=60;inp.value=h.name;inp.setAttribute('aria-label','Habit name');
+  var ok=document.createElement('button');ok.type='button';ok.className='eok';ok.textContent='\u2713';ok.setAttribute('aria-label','Save name');
+  var no=document.createElement('button');no.type='button';no.className='eno';no.textContent='\u2715';no.setAttribute('aria-label','Cancel');
+  function done(){var v=inp.value.trim();if(!v){inp.focus();inp.placeholder='Enter a name';return}
+    if(v!==h.name){h.name=v;touch('h|'+h.id);save()}render()}
+  ok.onclick=done;no.onclick=function(){render()};
+  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();done()}else if(e.key==='Escape'){render()}};
+  li.appendChild(inp);li.appendChild(ok);li.appendChild(no);inp.focus();inp.select()}
+function addHabit(){var v=$('in').value.trim();if(!v)return;var hid='h'+Date.now();S.habits.push({id:hid,name:v,created:sel});touch('h|'+hid);$('in').value='';save();render()}
+$('addb').onclick=addHabit;$('in').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();addHabit()}};
+$('prev').onclick=function(){sel=shift(sel,-1);render()};
+$('next').onclick=function(){if(sel<today){sel=shift(sel,1);render()}};
+$('dp').onchange=function(){if(this.value&&this.value<=today){sel=this.value;render()}};
+
+/* ---------- menu ---------- */
+function openMenu(o){$('menu').hidden=!o;$('gear').setAttribute('aria-expanded',String(o))}
+function showView(v){$('habitView').hidden=v!=='habit';$('weightView').hidden=v!=='weight';$('workoutView').hidden=v!=='workout';$('h1').textContent=v==='weight'?'Weight Tracker':v==='workout'?'Workout Tracker':'Habit Tracker';
+  Array.prototype.forEach.call($('menu').querySelectorAll('[data-v]'),function(b){b.classList.toggle('on',b.dataset.v===v)});if(v==='weight')wRender();else if(v==='workout')wkShow();else chart()}
+var curView='habit';
+$('gear').onclick=function(e){e.stopPropagation();openMenu($('menu').hidden)};
+Array.prototype.forEach.call($('menu').querySelectorAll('[data-v]'),function(b){b.onclick=function(){var v=b.dataset.v;openMenu(false);
+  if(v==='settings'){$('panel').hidden=false;window.scrollTo(0,0);return}$('panel').hidden=true;curView=v;showView(v)}});
+document.addEventListener('click',function(e){if(!$('menu').hidden&&!e.target.closest('.mwrap'))openMenu(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){openMenu(false);$('panel').hidden=true}});
+$('pclose').onclick=function(){$('panel').hidden=true};
+
+/* ---------- weight tracker ---------- */
+var KG=0.45359237,WS={unit:'kg',range:'30',all:false,armed:null,armT:null},wsel=null;
+try{var wu=localStorage.getItem('habit-weight-unit');if(wu==='kg'||wu==='lb')WS.unit=wu;var wr=localStorage.getItem('habit-weight-range');if(['7','30','90','all'].indexOf(wr)>-1)WS.range=wr}catch(e){}
+function dn(s){var p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/86400000}
+function fd(n){return new Date(n*86400000).toISOString().slice(0,10)}
+function lf(s,o){var p=s.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2])).toLocaleDateString(undefined,Object.assign({timeZone:'UTC'},o))}
+function wnum(){var t=($('wweight').value||'').replace(',','.').trim();return /^\d*\.?\d*$/.test(t)&&t!==''&&t!=='.'?parseFloat(t):NaN}
+function wd(kg){return WS.unit==='kg'?kg:kg/KG}
+function wf(kg){return wd(kg).toFixed(1)}
+function sg(x){var r=Math.round(x*10)/10;return(r>0?'+':r<0?'−':'')+Math.abs(r).toFixed(1)}
+function wsorted(){return Object.keys(S.weight).sort().map(function(d){return{date:d,kg:S.weight[d]}})}
+function wsay(t,err){var el=$('wmsg');el.textContent=t;el.className='wmsg'+(t?(err?' err':' ok'):'')}
+var wcT=null;
+function wClearReset(){clearTimeout(wcT);var b=$('wclear');delete b.dataset.arm;b.classList.remove('armed');b.textContent='Clear weight for this day'}
+function wHint(){var d=$('wdate').value,ex=d?S.weight[d]:undefined;$('wclear').hidden=ex===undefined;$('wconf').hidden=true;$('wclear').hidden=ex===undefined;wClearReset();$('wnext').disabled=!d||d>=today;$('wweight').placeholder=ex!==undefined?wf(ex):'0.0';
+  $('whint').textContent=ex!==undefined?'You already logged '+wf(ex)+' '+WS.unit+' for this day. Saving replaces it, or you can clear it.':''}
+function wCell(k,v,sub){return '<div class="ws"><div class="wk">'+k+'</div><div class="wv">'+v+'</div><div class="wsub">'+esc(sub)+'</div></div>'}
+function wStats(a){
+  var u='<small>'+WS.unit+'</small>',h;
+  if(!a.length){h=wCell('Latest','—','No entries yet')+wCell('Change','—','Since first entry')+wCell('Lowest','—',' ')}
+  else{var last=a[a.length-1],first=a[0],low=a[0];a.forEach(function(e){if(e.kg<low.kg)low=e});
+    h=wCell('Latest',wf(last.kg)+u,lf(last.date,{weekday:'short',day:'numeric',month:'short'}))
+     +(a.length>1?wCell('Change',sg(wd(last.kg)-wd(first.kg))+u,'Since '+lf(first.date,{day:'numeric',month:'short'})):wCell('Change','—','Needs two entries'))
+     +wCell('Lowest',wf(low.kg)+u,lf(low.date,{day:'numeric',month:'short',year:'numeric'}))}
+  $('wstats').innerHTML=h}
+function wChart(a){
+  var cw=520,H=220,L=40,R=14,T=14,B=28,pw=cw-L-R,ph=H-T-B,td=dn(today),n=WS.range==='all'?null:+WS.range,msg=null,d0,d1,svg='';
+  var vis=a.map(function(e){return{date:e.date,day:dn(e.date),v:wd(e.kg)}});
+  if(!vis.length){msg='Save your first weight to see your trend';d0=td-29;d1=td}
+  else if(n){d0=td-n+1;d1=td;vis=vis.filter(function(e){return e.day>=d0&&e.day<=d1});if(!vis.length)msg='No entries in this range'}
+  else{d0=vis[0].day;d1=vis[vis.length-1].day;if(d1-d0<6){var pd=Math.ceil((6-(d1-d0))/2);d0-=pd;d1+=pd}}
+  var vals=vis.map(function(e){return e.v});
+  if(!vals.length){var ref=a.length?wd(a[a.length-1].kg):wd(70);vals=[ref-1,ref+1]}
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals),span=WS.unit==='kg'?2:4;
+  if(mx-mn<span){var c=(mx+mn)/2;mn=c-span/2;mx=c+span/2}
+  var pv=(mx-mn)*.15;mn-=pv;mx+=pv;
+  var raw=(mx-mn)/4,pw10=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/pw10,step=(f<1.5?1:f<3.5?2:f<7.5?5:10)*pw10;
+  var lo=Math.floor(mn/step+1e-9)*step,hi=Math.ceil(mx/step-1e-9)*step,dec=step<0.5?2:step<1?1:0;
+  var X=function(d){return L+(d-d0)/((d1-d0)||1)*pw},Y=function(v){return T+(1-(v-lo)/(hi-lo))*ph};
+  svg+='<defs><linearGradient id="war" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb454" stop-opacity=".35"/><stop offset="1" stop-color="#ffb454" stop-opacity="0"/></linearGradient></defs>';
+  for(var v=lo;v<=hi+step/2;v+=step){var vv=Math.round(v*1000)/1000,y=Y(vv);svg+='<line x1="'+L+'" x2="'+(cw-R)+'" y1="'+y+'" y2="'+y+'" stroke="#2f2a4d" stroke-dasharray="3 5"/>'+(a.length?'<text x="'+(L-8)+'" y="'+(y+4)+'" fill="#8f89b3" font-size="11" text-anchor="end">'+vv.toFixed(dec)+'</text>':'')}
+  var k=Math.max(1,Math.min(4,Math.round(d1-d0)));
+  for(var i=0;i<=k;i++){var day=Math.round(d0+i*(d1-d0)/k);svg+='<text x="'+X(day)+'" y="'+(H-8)+'" fill="#8f89b3" font-size="11" text-anchor="'+(i===0?'start':i===k?'end':'middle')+'">'+lf(fd(day),{day:'numeric',month:'short'})+'</text>'}
+  var pts=vis.map(function(e){return{e:e,x:X(e.day),y:Y(e.v)}});
+  if(pts.length>1){var path=pts.map(function(p,j){return(j?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)}).join(' ');
+    svg+='<path d="'+path+' L'+pts[pts.length-1].x.toFixed(1)+' '+(T+ph)+' L'+pts[0].x.toFixed(1)+' '+(T+ph)+'Z" fill="url(#war)"/><path d="'+path+'" fill="none" stroke="#ffb454" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>'}
+  pts.forEach(function(p,j){var on=p.e.date===wsel,last=j===pts.length-1;
+    if(pts.length<=31||on||last)svg+='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(on?6:last?5:3.5)+'" fill="'+(on?'#ff6fae':'#ffb454')+'" stroke="#1c1830" stroke-width="2"/>';
+    svg+='<circle class="whit" data-d="'+p.e.date+'" cx="'+p.x+'" cy="'+p.y+'" r="13" fill="transparent" style="cursor:pointer"/>'});
+  if(msg)svg+='<text x="'+(L+pw/2)+'" y="'+(T+ph/2)+'" fill="#8f89b3" font-size="13" text-anchor="middle">'+msg+'</text>';
+  $('wcv').innerHTML=svg;
+  Array.prototype.forEach.call($('wcv').querySelectorAll('.whit'),function(c){c.onclick=function(){wsel=c.dataset.d;var kg=S.weight[wsel];
+    $('wtip').textContent=lf(wsel,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+': '+wf(kg)+' '+WS.unit;wChart(wsorted())}});
+}
+function wList(a){
+  var box=$('wlist'),n=a.length;box.innerHTML='';
+  $('wempty').hidden=n>0;$('wmore').hidden=n<=14;$('wmore').textContent=WS.all?'Show fewer':'Show all '+n;
+  var desc=a.slice().reverse(),shown=WS.all?desc:desc.slice(0,14);
+  shown.forEach(function(e,i){
+    var idx=n-1-i,prev=idx>0?a[idx-1]:null,row=document.createElement('div');row.className='wr';
+    row.innerHTML='<span class="wdt">'+esc(lf(e.date,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'</span><b>'+wf(e.kg)+'<small>'+WS.unit+'</small></b><span class="wdl">'+(prev?sg(wd(e.kg)-wd(prev.kg)):'')+'</span>';
+    var b=document.createElement('button');b.type='button';b.className='wdel'+(WS.armed===e.date?' armed':'');b.textContent=WS.armed===e.date?'Confirm':'Clear';
+    b.setAttribute('aria-label',(WS.armed===e.date?'Confirm clearing weight for ':'Clear weight for ')+e.date);
+    b.onclick=function(){clearTimeout(WS.armT);if(WS.armed===e.date){WS.armed=null;delete S.weight[e.date];touch('w|'+e.date);if(wsel===e.date)wsel=null;save();wsay('Weight cleared for '+lf(e.date,{weekday:'short',day:'numeric',month:'short'})+'.',false);wRender();return}
+      WS.armed=e.date;wList(wsorted());WS.armT=setTimeout(function(){WS.armed=null;wList(wsorted())},3000)};
+    row.appendChild(b);box.appendChild(row)});
+}
+function wRender(){
+  var a=wsorted();
+  $('wunit').textContent=WS.unit;
+  $('wunits').innerHTML='';['kg','lb'].forEach(function(u){var b=document.createElement('button');b.type='button';b.textContent=u;b.className=u===WS.unit?'on':'';
+    b.onclick=function(){if(u===WS.unit)return;var cur=wnum();if(cur>0){var kg=WS.unit==='kg'?cur:cur*KG;$('wweight').value=(u==='kg'?kg:kg/KG).toFixed(1)}
+      WS.unit=u;try{localStorage.setItem('habit-weight-unit',u)}catch(e){}$('wtip').textContent='Tap a point to see that day.';wRender()};$('wunits').appendChild(b)});
+  $('wtabs').innerHTML='';[['7','7d'],['30','30d'],['90','90d'],['all','All']].forEach(function(r){var b=document.createElement('button');b.type='button';b.textContent=r[1];b.className=r[0]===WS.range?'on':'';
+    b.onclick=function(){WS.range=r[0];try{localStorage.setItem('habit-weight-range',r[0])}catch(e){}wRender()};$('wtabs').appendChild(b)});
+  wStats(a);wChart(a);wList(a);wHint();
+}
+$('wform').addEventListener('submit',function(ev){ev.preventDefault();
+  var date=$('wdate').value,rawv=wnum();
+  if(!date){wsay('Pick a date first.',true);return}
+  if(!(rawv>0)){wsay('Enter your weight first, for example 72.5.',true);return}
+  if(date>today){wsay('You can’t log a future date.',true);return}
+  var kg=Math.round((WS.unit==='kg'?rawv:rawv*KG)*1000)/1000;
+  if(kg<20||kg>500){wsay('That weight looks off. Check the number and the unit.',true);return}
+  S.weight[date]=kg;touch('w|'+date);save();$('wweight').value='';
+  wsay('Saved '+wf(kg)+' '+WS.unit+' for '+lf(date,{weekday:'short',day:'numeric',month:'short'})+'.',false);wRender()});
+$('wdate').value=today;$('wdate').max=today;
+$('wweight').addEventListener('input',function(){var v=this.value.replace(/[^0-9.,]/g,'');if(v!==this.value)this.value=v});
+$('wdate').onchange=function(){wsay('',false);wHint()};
+function wshift(n){var nd=fd(dn($('wdate').value||today)+n);if(nd>today)nd=today;$('wdate').value=nd;wsay('',false);wHint()}
+$('wclear').onclick=function(){var b=this,date=$('wdate').value;if(!date||S.weight[date]===undefined)return;
+  if(!b.dataset.arm){b.dataset.arm='1';b.classList.add('armed');b.textContent='Tap again to clear this weight';wcT=setTimeout(wClearReset,3500);return}
+  wClearReset();delete S.weight[date];touch('w|'+date);if(wsel===date)wsel=null;save();
+  wsay('Weight cleared for '+lf(date,{weekday:'short',day:'numeric',month:'short'})+'.',false);wRender()};
+$('wprev').onclick=function(){wshift(-1)};$('wnext').onclick=function(){wshift(1)};
+$('wclear').onclick=function(){var d=$('wdate').value,v=S.weight[d];if(v===undefined)return;
+  $('wconft').textContent='Clear the weight for '+lf(d,{weekday:'short',day:'numeric',month:'short'})+' ('+wf(v)+' '+WS.unit+')? That day will be left out of your graph.';$('wclear').hidden=true;$('wconf').hidden=false};
+$('wno').onclick=function(){$('wconf').hidden=true;$('wclear').hidden=false};
+$('wyes').onclick=function(){var d=$('wdate').value;if(S.weight[d]===undefined){wHint();return}
+  delete S.weight[d];touch('w|'+d);if(wsel===d)wsel=null;save();wsay('Cleared the weight for '+lf(d,{weekday:'short',day:'numeric',month:'short'})+'.',false);wRender()};
+$('wmore').onclick=function(){WS.all=!WS.all;wList(wsorted())};
+
+$('rst').onclick=function(){var b=this;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='Tap again to erase everything';setTimeout(function(){delete b.dataset.arm;b.textContent='Reset progress'},3500);return}
+delete b.dataset.arm;b.textContent='Reset progress';var rk=allKeys(S),rm=S.m||{};S={habits:[],log:{},screen:{},weight:{},reasons:{},wk:WKB(),m:rm};rk.forEach(function(k){touch(k)});save();sel=today;range=7;$('panel').hidden=true;$('tip').textContent='Tap a point to open that day.';tabs();render();wsel=null;$('wdate').value=today;$('wweight').value='';$('wmsg').textContent='';wRender();wkRefresh()};
+$('sv').onclick=function(){var m=S.screen[sel];$('sh').value=m==null?'':Math.floor(m/60);$('sm').value=m==null?'':m%60;this.hidden=true;$('se').hidden=false;$('sh').focus()};
+$('ss').onclick=function(){var h=$('sh').value,n=$('sm').value;if(h===''&&n===''){delete S.screen[sel]}else{S.screen[sel]=Math.min(1440,Math.max(0,Math.round((+h||0)*60+(+n||0))))}touch('s|'+sel);save();render(true)};
+function clampIn(el,mx){el.addEventListener('keydown',function(e){if(['-','+','e','E','.',','].indexOf(e.key)>-1)e.preventDefault()});el.addEventListener('input',function(){var v=el.value.replace(/\D/g,'');if(v!==''){v=String(Math.min(mx,parseInt(v,10)))}if(el.value!==v)el.value=v})}
+clampIn($('sh'),24);clampIn($('sm'),60);
+function bmsg(t){$('bmsg').textContent=t}
+function backupData(){return JSON.stringify({app:'habit-tracker',version:1,saved:new Date().toISOString(),data:S},null,1)}
+function applyBackup(txt){try{var j=JSON.parse(txt),d=j&&j.data?j.data:j;if(!d||!Array.isArray(d.habits)||typeof d.log!=='object'||!d.log)throw 0;
+var hb=d.habits.filter(function(h){return h&&typeof h.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(h.id)&&typeof h.name==='string'&&typeof h.created==='string'}).map(function(h){return{id:h.id,name:h.name.slice(0,60),created:h.created,removed:typeof h.removed==='string'?h.removed:undefined}});
+var lg={};Object.keys(d.log).forEach(function(k){if(Array.isArray(d.log[k]))lg[k]=d.log[k].filter(function(x){return typeof x==='string'})});
+var sc={};if(d.screen&&typeof d.screen==='object')Object.keys(d.screen).forEach(function(k){var v=+d.screen[k];if(isFinite(v))sc[k]=Math.min(1440,Math.max(0,Math.round(v)))});
+var wt={};if(d.weight===undefined){wt=S.weight||{}}else if(d.weight&&typeof d.weight==='object'){Object.keys(d.weight).forEach(function(k){var v=+d.weight[k];if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&isFinite(v)&&v>=20&&v<=500)wt[k]=v})}
+var rsn={};
+if(d.reasons===undefined){rsn=S.reasons||{}}else if(d.reasons&&typeof d.reasons==='object'){Object.keys(d.reasons).forEach(function(dt){var src=d.reasons[dt];if(/^\d{4}-\d{2}-\d{2}$/.test(dt)&&src&&typeof src==='object'){var o={};Object.keys(src).forEach(function(id){var t=src[id];if(/^[A-Za-z0-9_-]{1,40}$/.test(id)&&typeof t==='string'&&t.trim())o[id]=t.trim().slice(0,120)});if(Object.keys(o).length)rsn[dt]=o}})}
+var wkn=d.wk===undefined?S.wk:cleanWk(d.wk);var oks=allKeys(S),om=S.m||{};S={habits:hb,log:lg,screen:sc,weight:wt,reasons:rsn,wk:wkn,m:om};oks.concat(allKeys(S)).forEach(function(k){touch(k)});save();sel=today;render();wRender();wkRefresh();bmsg('Restored '+hb.length+' habits, '+Object.keys(wt).length+' weight entries and '+Object.keys(S.wk.logs).length+' workout days from your backup.')}catch(e){bmsg("That does not look like a Habit Tracker backup.")}}
+$('bk').onclick=function(){var t=backupData();$('bt').value=t;try{var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='habit-tracker-backup-'+today+'.json';document.body.appendChild(a);a.click();a.remove();bmsg('Backup created: habit-tracker-backup-'+today+'.json. Look in your Downloads folder. If it is not there, use the text backup below.')}catch(e){bmsg('Download is not available here. Use the text backup below.');$('tbox').hidden=false}};
+$('rs').onclick=function(){$('rf').click()};
+$('rf').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){applyBackup(r.result)};r.readAsText(f);this.value=''};
+$('tl').onclick=function(){var b=$('tbox');b.hidden=!b.hidden;if(!b.hidden)$('bt').value=backupData()};
+$('tc').onclick=function(){$('bt').select();try{document.execCommand('copy');bmsg('Backup text copied. Paste it into Notes or send it to yourself.')}catch(e){bmsg('Select the text and copy it manually.')}};
+$('tr').onclick=function(){var v=$('bt').value.trim();if(v)applyBackup(v)};
+
+/* ---------- account + cloud sync (optional) ---------- */
+function fbOn(){return !!(FB.apiKey&&FB.projectId)}
+function setAuth(a){AUTH=a;try{if(a)localStorage.setItem('habit-tracker-auth',JSON.stringify(a));else localStorage.removeItem('habit-tracker-auth')}catch(e){}}
+function amsg(t,err){var e=$('amsg');e.textContent=t;e.style.color=err?'var(--pink)':''}
+function setStatus(t){var e=$('async');if(e)e.textContent=t}
+function renderAccount(){var on=fbOn();$('aoff').hidden=on;$('ain').hidden=!on||!!AUTH;$('aon').hidden=!on||!AUTH;if(AUTH)$('aemail').textContent=AUTH.email}
+function authErr(e){var m=(e&&e.message)||'';
+  if(e instanceof TypeError)return 'No internet connection. Try again when you are online.';
+  if(m.indexOf('EMAIL_EXISTS')===0)return 'An account with this email already exists. Try logging in.';
+  if(/^(INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND)/.test(m))return 'Wrong email or password.';
+  if(m.indexOf('WEAK_PASSWORD')===0)return 'Password must be at least 6 characters.';
+  if(m.indexOf('INVALID_EMAIL')===0||m.indexOf('MISSING_EMAIL')===0)return 'Enter a valid email address.';
+  if(m.indexOf('TOO_MANY_ATTEMPTS')===0)return 'Too many attempts. Try again in a few minutes.';
+  if(m.indexOf('OPERATION_NOT_ALLOWED')===0)return 'Email login is not turned on for this Firebase project.';
+  if(m.indexOf('API key not valid')===0||m.indexOf('API_KEY')>-1)return 'The Firebase apiKey is not valid.';
+  return 'Something went wrong ('+(m||'unknown')+').'}
+async function idCall(path,body){
+  var r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+path+'?key='+encodeURIComponent(FB.apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  var j=await r.json().catch(function(){return{}});
+  if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);
+  return j}
+function lockAcct(b){['ali','asu','afg','asn','alo'].forEach(function(i){$(i).disabled=b})}
+async function doAuth(kind){
+  var em=$('aem').value.trim(),pw=$('apw').value;
+  if(!em||!pw){amsg('Enter your email and password.',true);return}
+  amsg(kind==='up'?'Creating account…':'Logging in…',false);lockAcct(true);
+  try{
+    var j=await idCall(kind==='up'?'signUp':'signInWithPassword',{email:em,password:pw,returnSecureToken:true});
+    var prev=null;try{prev=localStorage.getItem('habit-tracker-acct')}catch(e){}
+    if(prev&&prev!==j.localId){S={habits:[],log:{},screen:{},weight:{},reasons:{},wk:WKB(),m:{}};persist();render();wRender();wkRefresh()}
+    setAuth({uid:j.localId,email:j.email||em,refresh:j.refreshToken,id:j.idToken,exp:Date.now()+(+j.expiresIn||3600)*1000});
+    try{localStorage.setItem('habit-tracker-acct',j.localId)}catch(e){}
+    $('apw').value='';amsg('',false);renderAccount();lockAcct(false);await syncNow();return
+  }catch(e){amsg(authErr(e),true)}
+  lockAcct(false)}
+async function getToken(){
+  if(AUTH.id&&Date.now()<AUTH.exp-60000)return AUTH.id;
+  var r=await fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(FB.apiKey),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(AUTH.refresh)});
+  var j=await r.json().catch(function(){return{}});
+  if(!r.ok){var e=new Error((j.error&&j.error.message)||'TOKEN');e.session=(r.status===400);e.status=r.status;throw e}
+  setAuth({uid:AUTH.uid,email:AUTH.email,refresh:j.refresh_token||AUTH.refresh,id:j.id_token,exp:Date.now()+(+j.expires_in||3600)*1000});
+  return AUTH.id}
+function docUrl(){return 'https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(FB.projectId)+'/databases/(default)/documents/users/'+encodeURIComponent(AUTH.uid)}
+async function fsGet(tok){
+  var r=await fetch(docUrl(),{headers:{Authorization:'Bearer '+tok}});
+  if(r.status===404)return{state:null,ut:null};
+  if(!r.ok){var e=new Error('FS'+r.status);e.status=r.status;throw e}
+  var j=await r.json(),str=j.fields&&j.fields.data&&j.fields.data.stringValue,st=null;
+  try{st=str?JSON.parse(str):null}catch(e){st=null}
+  return{state:st,ut:j.updateTime||null}}
+async function fsPut(tok,ut){
+  var q=ut?'currentDocument.updateTime='+encodeURIComponent(ut):'currentDocument.exists=false';
+  var body={fields:{data:{stringValue:JSON.stringify({habits:S.habits,log:S.log,screen:S.screen,weight:S.weight,reasons:S.reasons,wk:S.wk,m:S.m})},updated:{integerValue:String(Date.now())}}};
+  var r=await fetch(docUrl()+'?'+q,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.ok)return true;
+  var j=await r.json().catch(function(){return{}}),st=j.error&&j.error.status;
+  if(r.status===409||st==='ABORTED'||st==='FAILED_PRECONDITION'||st==='ALREADY_EXISTS')return false;
+  var e=new Error('FS'+r.status);e.status=r.status;throw e}
+/* data model: every habit, day of ticks, screen-time day and weight day is one item with a last-changed time. The newer side wins per item. */
+function allKeys(st){var k=[];st.habits.forEach(function(h){k.push('h|'+h.id)});Object.keys(st.log).forEach(function(d){k.push('l|'+d)});Object.keys(st.screen).forEach(function(d){k.push('s|'+d)});Object.keys(st.weight).forEach(function(d){k.push('w|'+d)});Object.keys(st.reasons||{}).forEach(function(d){Object.keys(st.reasons[d]).forEach(function(id){k.push('r|'+d+'|'+id)})});var w=st.wk||WKB();if(wkPlanV(w)!==undefined)k.push('x|plan');if(w.custom.length)k.push('x|custom');Object.keys(w.logs).forEach(function(d){k.push('g|'+d)});return k}
+function getV(st,k){var t=k[0],r=k.slice(2);if(t==='x')return r==='plan'?wkPlanV(st.wk||WKB()):((st.wk||WKB()).custom.length?(st.wk||WKB()).custom:undefined);if(t==='g')return(st.wk||WKB()).logs[r];if(t==='h'){for(var i=0;i<st.habits.length;i++)if(st.habits[i].id===r)return st.habits[i];return undefined}if(t==='r')return(st.reasons&&st.reasons[r.slice(0,10)]||{})[r.slice(11)];return(t==='l'?st.log:t==='s'?st.screen:st.weight)[r]}
+function setV(st,k,v){var t=k[0],r=k.slice(2);
+  if(t==='x'||t==='g'){var w=st.wk||(st.wk=WKB());if(t==='g'){if(v===undefined)delete w.logs[r];else w.logs[r]=v}else if(r==='plan'){var b=WKB();w.plan=v===undefined?b.plan:v.plan;w.labels=v===undefined?b.labels:v.labels}else w.custom=v===undefined?[]:v;return}
+  if(t==='h'){var i=-1;for(var j=0;j<st.habits.length;j++)if(st.habits[j].id===r){i=j;break}
+    if(v===undefined){if(i>-1)st.habits.splice(i,1)}else if(i>-1)st.habits[i]=v;else st.habits.push(v)}
+  else if(t==='r'){var dt=r.slice(0,10),id=r.slice(11);st.reasons=st.reasons||{};
+    if(v===undefined){if(st.reasons[dt]){delete st.reasons[dt][id];if(!Object.keys(st.reasons[dt]).length)delete st.reasons[dt]}}else(st.reasons[dt]||(st.reasons[dt]={}))[id]=v}
+  else{var map=t==='l'?st.log:t==='s'?st.screen:st.weight;if(v===undefined)delete map[r];else map[r]=v}}
+function cleanState(d){
+  var o={habits:[],log:{},screen:{},weight:{},reasons:{},wk:WKB(),m:{}},dr=/^\d{4}-\d{2}-\d{2}$/;if(!d||typeof d!=='object')return o;
+  (Array.isArray(d.habits)?d.habits:[]).forEach(function(h){if(h&&typeof h.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(h.id)&&typeof h.name==='string'&&typeof h.created==='string')o.habits.push({id:h.id,name:h.name.slice(0,60),created:h.created})});
+  if(d.log&&typeof d.log==='object')Object.keys(d.log).forEach(function(k){if(dr.test(k)&&Array.isArray(d.log[k]))o.log[k]=d.log[k].filter(function(x){return typeof x==='string'})});
+  if(d.screen&&typeof d.screen==='object')Object.keys(d.screen).forEach(function(k){var v=+d.screen[k];if(dr.test(k)&&isFinite(v))o.screen[k]=Math.min(1440,Math.max(0,Math.round(v)))});
+  if(d.weight&&typeof d.weight==='object')Object.keys(d.weight).forEach(function(k){var v=+d.weight[k];if(dr.test(k)&&isFinite(v)&&v>=20&&v<=500)o.weight[k]=v});
+  if(d.reasons&&typeof d.reasons==='object')Object.keys(d.reasons).forEach(function(dt){var src=d.reasons[dt];if(dr.test(dt)&&src&&typeof src==='object'){var q={};Object.keys(src).forEach(function(id){if(/^[A-Za-z0-9_-]{1,40}$/.test(id)&&typeof src[id]==='string'&&src[id].trim())q[id]=src[id].slice(0,120)});if(Object.keys(q).length)o.reasons[dt]=q}});
+  if(d.m&&typeof d.m==='object')Object.keys(d.m).forEach(function(k){var v=+d.m[k];if(/^[hlswrxg]\|/.test(k)&&isFinite(v))o.m[k]=v});
+  o.wk=cleanWk(d.wk);
+  return o}
+function ensureMeta(){S.m=S.m||{};allKeys(S).forEach(function(k){if(S.m[k]===undefined)S.m[k]=1})}
+function mergeStates(L,R){
+  var M=L.m||(L.m={}),RM=R.m;L.reasons=L.reasons||{};L.wk=L.wk||WKB();
+  Object.keys(RM).forEach(function(k){if(RM[k]>(M[k]||0)){var v=getV(R,k);setV(L,k,v===undefined?undefined:JSON.parse(JSON.stringify(v)));M[k]=RM[k]}});
+  var ids={};L.habits.forEach(function(h){ids[h.id]=1});
+  Object.keys(L.log).forEach(function(d){L.log[d]=L.log[d].filter(function(id){return ids[id]})});
+  Object.keys(L.reasons).forEach(function(d){Object.keys(L.reasons[d]).forEach(function(id){if(!ids[id])delete L.reasons[d][id]});if(!Object.keys(L.reasons[d]).length)delete L.reasons[d]});
+  return Object.keys(M).some(function(k){return M[k]>(RM[k]||0)})}
+/* ---------- Workout Tracker (runs in its own frame; data lives in S.wk) ---------- */
+function WKD(){return['Mon','Tue','Wed','Thu','Fri','Sat','Sun']}
+function WKB(){return{plan:{Mon:[],Tue:[],Wed:[],Thu:[],Fri:[],Sat:[],Sun:[]},labels:{},custom:[],logs:{}}}
+function wkPlanV(w){var any=false;WKD().forEach(function(d){if(w.plan[d]&&w.plan[d].length)any=true});if(Object.keys(w.labels).some(function(d){return w.labels[d]}))any=true;return any?{plan:w.plan,labels:w.labels}:undefined}
+function wkStr(x,n){return String(x==null?'':x).slice(0,n)}
+function cleanWkLog(lg){
+  if(!lg||typeof lg!=='object'||!Array.isArray(lg.exercises))return null;var ex=[];
+  lg.exercises.slice(0,40).forEach(function(e){if(!e||typeof e.name!=='string'||!e.name.trim()||!Array.isArray(e.sets))return;
+    var o={name:e.name.slice(0,60),sets:e.sets.slice(0,40).map(function(t){t=t||{};return{reps:wkStr(t.reps,8),kg:wkStr(t.kg,8)}})};
+    if(e.target&&typeof e.target==='object')o.target={sets:Math.max(1,Math.min(12,parseInt(e.target.sets,10)||3)),reps:wkStr(e.target.reps,12)||'10'};ex.push(o)});
+  return ex.length?{exercises:ex}:null}
+function cleanWk(d){
+  var o=WKB(),dr=/^\d{4}-\d{2}-\d{2}$/;if(!d||typeof d!=='object')return o;
+  var ids=function(a){return(Array.isArray(a)?a:[]).filter(function(i){return typeof i==='string'&&/^[a-z]{1,4}$/.test(i)}).slice(0,8)};
+  if(d.plan&&typeof d.plan==='object')WKD().forEach(function(day){var a=d.plan[day];if(Array.isArray(a))o.plan[day]=a.slice(0,40).filter(function(x){return x&&typeof x.name==='string'&&x.name.trim()}).map(function(x){return{name:x.name.slice(0,60),sets:Math.max(1,Math.min(12,parseInt(x.sets,10)||3)),reps:wkStr(x.reps,12)||'10'}})});
+  if(d.labels&&typeof d.labels==='object')WKD().forEach(function(day){if(typeof d.labels[day]==='string'&&d.labels[day].trim())o.labels[day]=d.labels[day].slice(0,40)});
+  if(Array.isArray(d.custom))d.custom.slice(0,400).forEach(function(c){if(c&&typeof c.name==='string'&&c.name.trim())o.custom.push({name:c.name.slice(0,60),p:ids(c.p),s:ids(c.s),how:wkStr(c.how,220)})});
+  if(d.logs&&typeof d.logs==='object')Object.keys(d.logs).forEach(function(k){if(dr.test(k)){var l=cleanWkLog(d.logs[k]);if(l)o.logs[k]=l}});
+  return o}
+window.WK={
+  load:function(){return JSON.parse(JSON.stringify(S.wk))},
+  savePlan:function(plan,labels){var c=cleanWk({plan:plan,labels:labels});S.wk.plan=c.plan;S.wk.labels=c.labels;touch('x|plan');save()},
+  saveCustom:function(list){S.wk.custom=cleanWk({custom:list}).custom;touch('x|custom');save()},
+  aiKey:function(){try{return localStorage.getItem('habit-tracker-ai')||''}catch(e){return ''}},
+  setAiKey:function(k){try{if(k)localStorage.setItem('habit-tracker-ai',k);else localStorage.removeItem('habit-tracker-ai')}catch(e){}},
+  saveLog:function(date,lg){var c=cleanWkLog(lg);if(c)S.wk.logs[date]=c;else delete S.wk.logs[date];touch('g|'+date);save()}
+};
+var wkLoaded=false;
+function wkSize(){var f=$('wkFrame');if(!f)return;var t=f.getBoundingClientRect().top;f.style.height=Math.max(440,window.innerHeight-t-14)+'px'}
+function wkShow(){var f=$('wkFrame');window.scrollTo(0,0);if(!wkLoaded){wkLoaded=true;f.srcdoc=WKDOC()}else wkRefresh();wkSize()}
+function wkRefresh(){var f=$('wkFrame');if(wkLoaded&&f&&f.contentWindow&&f.contentWindow.__wkReload){try{f.contentWindow.__wkReload()}catch(e){}}}
+window.addEventListener('resize',function(){if(curView==='workout')wkSize()});
+var WKSRC=/*WK-BEGIN*/[
+"\u003c!doctype html>\n",
+"\u003chtml lang=\"en\">\n",
+"\u003chead>\n",
+"\u003cmeta charset=\"utf-8\">\n",
+"\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n",
+"\u003ctitle>Workout Tracker\u003c/title>\n",
+"\u003clink href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap\" rel=\"stylesheet\">\n",
+"\u003cstyle>\n",
+"/* Layout: sticky body-map panel on the left, tabbed log/plan/library/history on the right.\n",
+"   Dark single look. Heat colours are reserved for the body map; the blue accent is for controls. */\n",
+":root {\n",
+"  color-scheme: dark;\n",
+"  --bg: #120f1d; --surface: #1c1830; --raised: #262042; --line: #2f2a4d; --line-soft: #27223f;\n",
+"  --fg: #ece9fb; --muted: #8f89b3; --faint: #6f6993;\n",
+"  --accent: #8b7bff; --accent-ink: #120f1d; --accent-soft: rgba(139, 123, 255, 0.16);\n",
+"  --heat: #ff6a3d; --heat-edge: #ffb59c; --heat-soft: #7d3a2d; --danger: #ff6fae;\n",
+"  --body-fill: #1a1630; --body-stroke: #3a3560; --muscle: #2a2447;\n",
+"  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;\n",
+"  --font-body: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;\n",
+"}\n",
+"* { box-sizing: border-box; }\n",
+"[hidden] { display: none !important; }\n",
+"body { margin: 0; background: transparent; color: var(--fg); font: 15px/1.5 var(--font-body); padding: 0 2px 40px; }\n",
+".app { max-width: 1180px; margin: 0 auto; }\n",
+"button, input, select, textarea { font: inherit; color: inherit; }\n",
+"button { cursor: pointer; }\n",
+":focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\n",
+"\n",
+".top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }\n",
+"h1 { margin: 0; font: 700 34px/1 var(--font-display); letter-spacing: 0.03em; text-transform: uppercase; }\n",
+".sub { margin: 6px 0 0; color: var(--muted); font-size: 13px; }\n",
+".status { color: var(--faint); font-size: 12px; min-height: 18px; }\n",
+".status.err { color: var(--danger); }\n",
+"\n",
+".layout { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 20px; align-items: start; }\n",
+".content { min-width: 0; }\n",
+"\n",
+"/* body map panel */\n",
+".figure-panel { position: sticky; top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }\n",
+".eyebrow { font: 600 12px/1 var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }\n",
+".ex-title { margin: 8px 0 10px; font: 700 30px/1.05 var(--font-display); letter-spacing: 0.01em; text-wrap: balance; }\n",
+".chips { display: flex; flex-wrap: wrap; gap: 6px; }\n",
+".chip { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; border: 1px solid var(--line); color: var(--muted); background: transparent; line-height: 1.5; }\n",
+".chip.hot { background: var(--heat); border-color: var(--heat); color: #1d0904; font-weight: 600; }\n",
+".chip.warm { border-color: var(--heat-soft); color: #ffc2b2; background: rgba(125, 58, 45, 0.28); }\n",
+".figs { display: flex; justify-content: center; gap: 6px; margin: 14px 0 6px; }\n",
+".fig { text-align: center; min-width: 0; }\n",
+".fig svg { display: block; height: 340px; width: auto; max-width: 100%; }\n",
+".fig figcaption { font: 600 11px/1 var(--font-display); letter-spacing: 0.18em; color: var(--faint); margin-top: 4px; }\n",
+".sil * { fill: var(--body-fill); stroke: var(--body-stroke); stroke-width: 1; }\n",
+".m path { fill: var(--muscle); stroke: var(--body-stroke); stroke-width: 0.7; transition: fill 0.25s; }\n",
+".m.s path { fill: var(--heat-soft); stroke: var(--heat); }\n",
+".m.p path { fill: var(--heat); stroke: var(--heat-edge); animation: pulse 2.2s ease-in-out infinite; }\n",
+".detail { fill: none; stroke: var(--body-stroke); stroke-width: 0.8; pointer-events: none; }\n",
+"@keyframes pulse { 0%, 100% { fill-opacity: 0.78; } 50% { fill-opacity: 1; } }\n",
+"@media (prefers-reduced-motion: reduce) { .m.p path { animation: none; } * { scroll-behavior: auto !important; } }\n",
+".how { margin: 12px 0 0; color: #cfcae8; font-size: 14px; }\n",
+".legend { display: flex; gap: 14px; margin-top: 12px; font-size: 12px; color: var(--muted); }\n",
+".legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }\n",
+".panel-actions { margin-top: 12px; }\n",
+"\n",
+"/* tabs */\n",
+".tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; overflow-x: auto; }\n",
+".tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; font: 600 17px/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; margin-bottom: -1px; }\n",
+".tab[aria-selected=\"true\"] { color: var(--fg); border-bottom-color: var(--accent); }\n",
+".tab:hover { color: var(--fg); }\n",
+"\n",
+"/* controls */\n",
+".btn { background: var(--raised); border: 1px solid var(--line); border-radius: 9px; padding: 9px 14px; font-weight: 500; font-size: 14px; }\n",
+".btn:hover { border-color: #4a4290; }\n",
+".btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }\n",
+".btn.primary:hover { filter: brightness(1.08); }\n",
+".btn.ghost { background: transparent; }\n",
+".btn.small { padding: 6px 11px; font-size: 13px; }\n",
+".btn[disabled] { opacity: 0.5; cursor: default; }\n",
+".icon-btn { background: transparent; border: 1px solid transparent; border-radius: 8px; width: 34px; height: 34px; display: inline-grid; place-items: center; color: var(--muted); font-size: 20px; line-height: 1; flex: none; }\n",
+".icon-btn:hover { color: var(--fg); background: var(--raised); }\n",
+".input { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; font-size: 16px; min-width: 0; }\n",
+".input::placeholder { color: var(--faint); }\n",
+".input:focus { border-color: var(--accent); outline: none; }\n",
+"select.input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 30px; }\n",
+"textarea.input { min-height: 120px; resize: vertical; font-size: 14px; line-height: 1.45; }\n",
+".muted { color: var(--muted); }\n",
+".small-note { font-size: 13px; color: var(--muted); }\n",
+"\n",
+".card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }\n",
+".stack { display: grid; gap: 12px; }\n",
+"\n",
+"/* today */\n",
+".datebar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }\n",
+".datebar input[type=\"date\"] { width: auto; flex: 0 1 170px; color-scheme: dark; }\n",
+".dateline { font: 600 22px/1.1 var(--font-display); letter-spacing: 0.03em; text-transform: uppercase; margin: 10px 0 14px; }\n",
+".banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--accent-soft); border: 1px solid rgba(139, 123, 255, 0.35); border-radius: 12px; padding: 11px 14px; margin-bottom: 12px; }\n",
+".combo { position: relative; flex: 1 1 220px; min-width: 0; }\n",
+".combo-list { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: 4px; max-height: 320px; overflow-y: auto; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5); }\n",
+".combo-item { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: none; border: 0; border-radius: 7px; padding: 8px 10px; font-size: 14px; }\n",
+".combo-item small { color: var(--faint); font-size: 12px; align-self: center; text-align: right; }\n",
+".combo-item[aria-selected=\"true\"], .combo-item:hover { background: var(--accent-soft); }\n",
+".addrow { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }\n",
+".ex-card { padding: 0; overflow: hidden; }\n",
+".ex-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 12px 8px 8px 14px; }\n",
+".ex-name { background: none; border: 0; padding: 0; text-align: left; font: 700 23px/1.1 var(--font-display); letter-spacing: 0.01em; }\n",
+".ex-name:hover { color: var(--accent); }\n",
+".ex-meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }\n",
+".sets { padding: 0 14px 12px; display: grid; gap: 6px; }\n",
+".set-row, .set-labels { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 34px; gap: 8px; align-items: center; }\n",
+".set-labels { font: 600 11px/1 var(--font-display); letter-spacing: 0.14em; color: var(--faint); text-transform: uppercase; padding-bottom: 2px; }\n",
+".set-no { font: 700 20px/1 var(--font-display); color: var(--faint); text-align: center; }\n",
+".set-row.filled .set-no { color: var(--accent); }\n",
+".set-row .input { text-align: center; font-variant-numeric: tabular-nums; padding: 8px 6px; }\n",
+".set-row.filled .input { border-color: #4a4290; }\n",
+".ex-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px 12px; }\n",
+".summary { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 14px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }\n",
+".stat b { display: block; font: 700 26px/1 var(--font-display); font-variant-numeric: tabular-nums; }\n",
+".stat span { font-size: 12px; color: var(--muted); }\n",
+".empty { text-align: center; padding: 26px 16px; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; }\n",
+".empty .chips { justify-content: center; margin-top: 12px; }\n",
+".empty button.chip { cursor: pointer; background: var(--raised); color: var(--fg); }\n",
+".empty button.chip:hover { border-color: var(--accent); }\n",
+"\n",
+"/* plan */\n",
+".plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 14px; }\n",
+".day-card h3 { margin: 0 0 8px; font: 700 20px/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }\n",
+".badge { font: 600 10px/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 3px 7px; }\n",
+".plan-item { border-top: 1px solid var(--line-soft); padding: 8px 0; display: grid; gap: 6px; }\n",
+".plan-item .nm { background: none; border: 0; padding: 0; text-align: left; font-weight: 500; font-size: 14px; }\n",
+".plan-item .nm:hover { color: var(--accent); }\n",
+".plan-item .ctl { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }\n",
+".plan-item .ctl .input { width: 56px; padding: 5px 6px; font-size: 14px; text-align: center; }\n",
+".plan-item .ctl .input.reps { width: 72px; }\n",
+".rest { font-size: 13px; color: var(--faint); }\n",
+".pv-no { font: 700 16px/1 var(--font-display); color: var(--accent); min-width: 20px; text-align: right; flex: none; }\n",
+".pi-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }\n",
+".pi-top .nm { min-width: 0; overflow-wrap: anywhere; }\n",
+".plan-item .icon-btn { width: 30px; height: 30px; font-size: 17px; }\n",
+".form-grid { display: grid; grid-template-columns: 132px minmax(160px, 1fr) 70px 90px auto; gap: 8px; align-items: end; }\n",
+".form-grid label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); min-width: 0; }\n",
+".import-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }\n",
+".preview-day { border-top: 1px solid var(--line-soft); padding: 10px 0 4px; }\n",
+".preview-day h4 { margin: 0 0 6px; font: 700 18px/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; }\n",
+".pv-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; flex-wrap: wrap; }\n",
+".pv-item .grow { flex: 1 1 180px; min-width: 0; }\n",
+".pv-item .tag { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }\n",
+"\n",
+"/* library */\n",
+".filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }\n",
+".filters .chip { cursor: pointer; background: transparent; }\n",
+".filters .chip[aria-pressed=\"true\"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }\n",
+".lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }\n",
+".lib-card { display: grid; gap: 8px; align-content: start; padding: 12px; }\n",
+".lib-card .nm { background: none; border: 0; padding: 0; text-align: left; font: 700 19px/1.1 var(--font-display); }\n",
+".lib-card .nm:hover { color: var(--accent); }\n",
+".lib-card .chip { font-size: 11px; padding: 2px 8px; }\n",
+"\n",
+"/* history */\n",
+".bars { display: grid; gap: 7px; }\n",
+".bar-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 30px; gap: 10px; align-items: center; font-size: 13px; }\n",
+".bar-row .track { height: 10px; background: var(--raised); border-radius: 5px; overflow: hidden; }\n",
+".bar-row .fill { height: 100%; background: var(--heat); border-radius: 5px; }\n",
+".bar-row b { font-variant-numeric: tabular-nums; text-align: right; }\n",
+".h-item { border-top: 1px solid var(--line-soft); }\n",
+".h-head { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 12px 2px; text-align: left; }\n",
+".h-head .dt { font: 700 19px/1.1 var(--font-display); letter-spacing: 0.02em; min-width: 120px; }\n",
+".h-head .sm { color: var(--muted); font-size: 13px; flex: 1; }\n",
+".h-body { padding: 0 2px 12px; display: grid; gap: 6px; font-size: 14px; }\n",
+".h-body .nums { color: var(--muted); font-variant-numeric: tabular-nums; }\n",
+"\n",
+"/* modal + toast */\n",
+".backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(4, 6, 9, 0.72); display: grid; place-items: center; padding: 16px; }\n",
+".modal { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; width: min(520px, 100%); max-height: 100%; overflow-y: auto; display: grid; gap: 12px; }\n",
+".modal h3 { margin: 0; font: 700 24px/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; }\n",
+".modal .chips .chip { cursor: pointer; }\n",
+".modal .chips .chip[aria-pressed=\"true\"] { background: var(--heat); border-color: var(--heat); color: #1d0904; font-weight: 600; }\n",
+".modal .chips.sec .chip[aria-pressed=\"true\"] { background: rgba(125, 58, 45, 0.5); border-color: var(--heat); color: #ffd3c8; }\n",
+".modal-actions { display: flex; justify-content: flex-end; gap: 8px; }\n",
+".toast { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: #2a2450; border: 1px solid #3b3566; border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; font-size: 14px; max-width: calc(100% - 32px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }\n",
+".toast button { background: none; border: 0; color: var(--accent); font-weight: 600; padding: 0; }\n",
+"\n",
+"@media (max-width: 860px) {\n",
+"  .layout { grid-template-columns: minmax(0, 1fr); }\n",
+"  .figure-panel { position: static; padding: 14px; }\n",
+"  .fig svg { height: 230px; }\n",
+"  .ex-title { font-size: 26px; }\n",
+"  .form-grid { grid-template-columns: 1fr 1fr; }\n",
+"  .form-grid .span2 { grid-column: 1 / -1; }\n",
+"}\n",
+"html { background: transparent; }\n",
+".top { display: none; }\n",
+".figure-panel { position: static; }\n",
+".fig svg { height: 250px; }\n",
+".tab { padding: 10px 9px; font-size: 15px; letter-spacing: 0.03em; }\n",
+"\u003c/style>\n",
+"\u003c/head>\n",
+"\u003cbody>\n",
+"\u003cdiv class=\"app\">\n",
+"  \u003cheader class=\"top\">\n",
+"    \u003cdiv>\n",
+"      \u003ch1>Workout Tracker\u003c/h1>\n",
+"      \u003cp class=\"sub\" id=\"sub\">Log sets and reps. Tap any exercise to see the muscles it trains.\u003c/p>\n",
+"    \u003c/div>\n",
+"    \u003cdiv class=\"status\" id=\"status\" role=\"status\" aria-live=\"polite\">\u003c/div>\n",
+"  \u003c/header>\n",
+"\n",
+"  \u003cdiv class=\"layout\">\n",
+"    \u003caside class=\"figure-panel\" id=\"panel\" aria-label=\"Selected exercise\">\u003c/aside>\n",
+"\n",
+"    \u003cmain class=\"content\">\n",
+"      \u003cdiv class=\"tabs\" role=\"tablist\" id=\"tabs\">\n",
+"        \u003cbutton class=\"tab\" role=\"tab\" data-tab=\"today\" aria-selected=\"true\">Today\u003c/button>\n",
+"        \u003cbutton class=\"tab\" role=\"tab\" data-tab=\"plan\" aria-selected=\"false\">Plan\u003c/button>\n",
+"        \u003cbutton class=\"tab\" role=\"tab\" data-tab=\"library\" aria-selected=\"false\">Exercises\u003c/button>\n",
+"        \u003cbutton class=\"tab\" role=\"tab\" data-tab=\"history\" aria-selected=\"false\">History\u003c/button>\n",
+"      \u003c/div>\n",
+"      \u003csection id=\"tab-today\" role=\"tabpanel\">\u003c/section>\n",
+"      \u003csection id=\"tab-plan\" role=\"tabpanel\" hidden>\u003c/section>\n",
+"      \u003csection id=\"tab-library\" role=\"tabpanel\" hidden>\u003c/section>\n",
+"      \u003csection id=\"tab-history\" role=\"tabpanel\" hidden>\u003c/section>\n",
+"    \u003c/main>\n",
+"  \u003c/div>\n",
+"\u003c/div>\n",
+"\u003cdiv id=\"toast\" class=\"toast\" role=\"status\" hidden>\u003c/div>\n",
+"\u003cscript>\n",
+"(function () {\n",
+"'use strict';\n",
+"\n",
+"/*PURE-START*/\n",
+"const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];\n",
+"const DAY_LONG = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };\n",
+"const MUSCLES = {\n",
+"  ch: 'Chest', fd: 'Front delts', sd: 'Side delts', rd: 'Rear delts', tr: 'Traps', la: 'Lats',\n",
+"  bi: 'Biceps', tri: 'Triceps', fo: 'Forearms', ab: 'Abs', ob: 'Obliques', lb: 'Lower back',\n",
+"  gl: 'Glutes', qu: 'Quads', ha: 'Hamstrings', ca: 'Calves', ad: 'Adductors'\n",
+"};\n",
+"// name | aliases | primary | secondary | how to\n",
+"const RAW = [\n",
+"['Barbell Bench Press','bench press,flat bench press,flat bench,bb bench press','ch','fd,tri','Lie flat, feet planted, shoulder blades pinched together. Lower the bar to mid-chest with elbows about 45\u00b0 from your body, then press up.'],\n",
+"['Incline Dumbbell Press','incline db press,incline dumbbell bench press,incline dumbell press','ch','fd,tri','Set the bench to 30\u201345\u00b0. Lower the dumbbells to your upper chest with wrists stacked over elbows, then press up without letting them clang together. Hits the upper chest.'],\n",
+"['Incline Barbell Press','incline bench press,incline barbell bench press','ch','fd,tri','Bench at 30\u201345\u00b0. Lower the bar to your upper chest, then press straight up. Keep your shoulder blades pinched.'],\n",
+"['Decline Bench Press','decline press,decline barbell press','ch','tri,fd','Secure your legs on a decline bench. Lower the bar to the lower chest and press up. Hits the lower chest.'],\n",
+"['Dumbbell Bench Press','flat dumbbell press,db bench press','ch','fd,tri','Lie flat with a dumbbell in each hand. Lower until your elbows are just below bench level, then press up and slightly together.'],\n",
+"['Dumbbell Fly','chest fly,db fly,dumbbell flye,dumbbell flyes','ch','fd','Lie flat with arms above your chest and a slight elbow bend. Open your arms in a wide arc until you feel a chest stretch, then bring them back together.'],\n",
+"['Cable Crossover','cable fly,cable chest fly,cable crossovers','ch','fd','Set the pulleys high, step forward, and bring the handles together in a hugging arc in front of your chest. Control the way back.'],\n",
+"['Pec Deck','machine fly,pec fly,peck deck,pec deck fly','ch','fd','Sit with your back flat and elbows level with your shoulders. Bring the pads together in front of you, squeeze, and return slowly.'],\n",
+"['Machine Chest Press','chest press machine,chest press','ch','fd,tri','Adjust the seat so the handles sit at mid-chest. Press forward without locking your elbows, then return under control.'],\n",
+"['Push-Up','push up,pushup,push ups,pushups','ch','fd,tri,ab','Hands slightly wider than your shoulders, body in one straight line. Lower your chest to just above the floor, then push back up.'],\n",
+"['Chest Dip','dips,dip,parallel bar dip','ch','tri,fd','On parallel bars, lean your torso forward. Lower until your upper arms are about parallel to the floor, then press up.'],\n",
+"['Overhead Press','shoulder press,military press,ohp,barbell shoulder press,standing press','fd,sd','tri,tr','Bar at collarbone height, glutes and abs tight. Press the bar overhead, moving your head through at the top, then lower under control.'],\n",
+"['Dumbbell Shoulder Press','seated dumbbell press,db shoulder press,dumbbell overhead press','fd,sd','tri,tr','Sit with back support. Press the dumbbells from shoulder height until your arms are straight overhead, then lower slowly.'],\n",
+"['Arnold Press','arnold dumbbell press','fd,sd','tri','Start with palms facing you at chest height. Rotate your palms outward as you press overhead, then reverse on the way down.'],\n",
+"['Lateral Raise','side raise,dumbbell lateral raise,side lateral raise,lateral raises','sd','tr','Slight elbow bend. Raise the dumbbells out to the sides to shoulder height, leading with your elbows. Lower slowly, no swinging.'],\n",
+"['Front Raise','dumbbell front raise','fd','sd','Raise a dumbbell straight in front of you to shoulder height, then lower under control. Keep your torso still.'],\n",
+"['Rear Delt Fly','reverse fly,rear delt raise,reverse pec deck,rear delt flye','rd','tr','Hinge forward with a flat back and raise the dumbbells out to the sides, squeezing your shoulder blades. Lower slowly.'],\n",
+"['Face Pull','face pulls,cable face pull','rd','tr,sd','Set a rope at face height. Pull it toward your face with elbows high and flaring out, then squeeze your shoulder blades together.'],\n",
+"['Upright Row','barbell upright row','sd,tr','bi','Pull the bar up along your body to chest height with your elbows leading, then lower slowly.'],\n",
+"['Shrug','dumbbell shrug,barbell shrug,shrugs','tr','fo','Hold weights at your sides and lift your shoulders straight up toward your ears. Pause, then lower. Do not roll your shoulders.'],\n",
+"['Pull-Up','pull up,pullup,pull ups,pullups','la','bi,rd,fo','Hang from the bar with an overhand grip a little wider than your shoulders. Pull until your chin clears the bar, then lower fully.'],\n",
+"['Chin-Up','chin up,chinup,chin ups','la,bi','rd,fo','Hang with palms facing you. Pull your chin over the bar, then lower with control.'],\n",
+"['Lat Pulldown','lat pull down,wide grip pulldown,pulldown','la','bi,rd','Sit with your thighs secured, grip slightly wider than your shoulders. Pull the bar to your upper chest, then let it rise slowly.'],\n",
+"['Barbell Row','bent over row,bent over barbell row,bb row,pendlay row','la,tr','bi,rd,lb','Hinge at the hips with a flat back. Pull the bar to your lower ribs, then lower it under control.'],\n",
+"['Dumbbell Row','one arm row,single arm dumbbell row,one arm dumbbell row,db row','la','bi,rd,tr','One hand and knee on a bench. Pull the dumbbell to your hip, keeping your back flat, and lower slowly.'],\n",
+"['Seated Cable Row','cable row,seated row,low row','la,tr','bi,rd','Sit tall with a slight knee bend. Pull the handle to your abdomen, squeeze your shoulder blades, and return without rounding forward.'],\n",
+"['T-Bar Row','t bar row,tbar row','la,tr','bi,rd,lb','Straddle the bar, hinge forward, and pull the weight to your chest with elbows close to your body.'],\n",
+"['Deadlift','conventional deadlift,barbell deadlift','gl,ha,lb','qu,tr,la,fo','Bar over mid-foot, back flat, chest up. Drive through your feet and stand tall, then hinge back down along your legs.'],\n",
+"['Romanian Deadlift','rdl,stiff leg deadlift,romanian dead lift','ha,gl','lb','Slight knee bend. Push your hips back and slide the bar down your thighs until you feel a hamstring stretch, then squeeze your glutes to stand.'],\n",
+"['Back Extension','hyperextension,hyper extension,back extensions','lb','gl,ha','On the hyperextension bench, lower your torso with a straight spine, then raise it until your body is in line. Do not over-arch.'],\n",
+"['Straight-Arm Pulldown','straight arm pulldown,straight arm pushdown','la','tri','At a high cable with arms nearly straight, sweep the bar down to your thighs, then return slowly.'],\n",
+"['Barbell Curl','bb curl,ez bar curl,ez curl','bi','fo','Elbows at your sides. Curl the bar up without swinging your torso, then lower slowly.'],\n",
+"['Dumbbell Curl','db curl,bicep curl,biceps curl,alternating dumbbell curl','bi','fo','Curl the dumbbells up, turning your palms toward your shoulders, and lower under control. Keep your elbows pinned.'],\n",
+"['Hammer Curl','hammer curls','bi,fo','','Palms facing each other, curl the dumbbells up like hammers, then lower slowly.'],\n",
+"['Preacher Curl','ez preacher curl','bi','fo','Rest your upper arms on the pad. Curl up, then lower until your arms are almost straight.'],\n",
+"['Incline Dumbbell Curl','incline curl','bi','fo','Lie back on an incline bench with arms hanging. Curl up without moving your upper arms. Gives a deep biceps stretch.'],\n",
+"['Cable Curl','cable bicep curl','bi','fo','Stand facing a low pulley and curl the handle up, keeping your elbows still. Lower slowly.'],\n",
+"['Triceps Pushdown','tricep pushdown,rope pushdown,cable pushdown,triceps pressdown,tricep pressdown','tri','','Elbows tucked at your sides. Push the handle down until your arms are straight, then let it rise slowly.'],\n",
+"['Skull Crusher','skullcrusher,lying triceps extension,ez bar skull crusher','tri','','Lie on a bench with the bar above your chest. Bend only your elbows to lower it toward your forehead, then extend.'],\n",
+"['Overhead Triceps Extension','overhead tricep extension,french press,triceps extension','tri','','Hold a dumbbell or rope overhead. Lower it behind your head by bending your elbows, then extend. Keep your elbows pointing forward.'],\n",
+"['Close-Grip Bench Press','close grip bench press,close grip bench','tri','ch,fd','Hands about shoulder-width on the bar. Lower to your lower chest with elbows tucked, then press up.'],\n",
+"['Bench Dip','triceps dip,tricep dip,bench dips','tri','ch,fd','Hands on a bench behind you. Lower your body until your elbows reach about 90\u00b0, then press back up.'],\n",
+"['Wrist Curl','forearm curl,wrist curls','fo','','Rest your forearms on your thighs, palms up, and curl the weight with your wrists only.'],\n",
+"['Barbell Squat','back squat,squat,squats,barbell back squat','qu,gl','ha,ad,lb,ab','Bar on your upper back, feet about shoulder-width. Sit down and back until your thighs are at least parallel, keeping your chest up, then stand.'],\n",
+"['Front Squat','barbell front squat','qu','gl,ab,ad','The bar rests on your front shoulders with elbows high. Squat down keeping an upright torso, then drive up.'],\n",
+"['Goblet Squat','dumbbell squat','qu,gl','ad,ab','Hold a dumbbell at your chest. Squat deep with elbows inside your knees and your chest up.'],\n",
+"['Leg Press','machine leg press,45 degree leg press','qu','gl,ad,ha','Feet shoulder-width on the platform. Lower until your knees reach about 90\u00b0, then press without locking your knees.'],\n",
+"['Hack Squat','machine hack squat','qu','gl,ad','Back against the pad, feet forward on the platform. Lower under control and push up through your whole foot.'],\n",
+"['Lunge','walking lunge,walking lunges,dumbbell lunge,lunges,reverse lunge','qu,gl','ha,ad','Step forward and lower until both knees are about 90\u00b0, then push off your front foot back up.'],\n",
+"['Bulgarian Split Squat','split squat,rear foot elevated split squat','qu,gl','ha,ad','Rear foot on a bench behind you. Lower straight down on the front leg, then drive up.'],\n",
+"['Leg Extension','leg extensions,machine leg extension','qu','','Sit with the pad on your lower shins. Extend your knees fully, pause, and lower slowly.'],\n",
+"['Leg Curl','lying leg curl,seated leg curl,hamstring curl,hamstring curls','ha','ca','Curl the pad toward your glutes, squeeze at the top, then lower slowly.'],\n",
+"['Hip Thrust','barbell hip thrust,hip thrusts','gl','ha','Upper back on a bench, bar across your hips. Drive your hips up until your body is level, squeeze your glutes, then lower.'],\n",
+"['Glute Bridge','glute bridges','gl','ha','Lie on your back with knees bent. Push through your heels to lift your hips, squeeze, then lower.'],\n",
+"['Step-Up','step up,step ups,dumbbell step up','qu,gl','ha','Place one foot on a box and drive through that heel to stand up. Lower slowly and alternate legs.'],\n",
+"['Standing Calf Raise','calf raise,calf raises,standing calf raises,smith machine calf raise','ca','','Rise onto your toes as high as you can, pause, and lower until you feel a stretch.'],\n",
+"['Seated Calf Raise','seated calf raises','ca','','With your knees bent under the pad, lift your heels as high as you can, pause, then lower slowly.'],\n",
+"['Hip Adduction Machine','adductor machine,hip adduction,inner thigh machine,adduction machine','ad','','Sit with the pads on your inner thighs. Squeeze your legs together, pause, and open slowly.'],\n",
+"['Plank','planks,front plank','ab','ob,lb,gl,fd','On forearms and toes, body in a straight line. Brace your abs, squeeze your glutes, and breathe normally.'],\n",
+"['Crunch','crunches,sit up,situp,sit ups','ab','ob','Lie on your back with knees bent. Curl your shoulders off the floor by contracting your abs, then lower slowly.'],\n",
+"['Hanging Leg Raise','leg raise,leg raises,hanging knee raise,hanging knee raises','ab','fo,ob','Hang from a bar and raise your legs (or knees) toward hip height without swinging. Lower slowly.'],\n",
+"['Cable Crunch','kneeling cable crunch','ab','ob','Kneel at a high pulley with the rope by your head. Curl your ribs toward your hips, then return.'],\n",
+"['Russian Twist','russian twists','ob','ab','Sit leaning back with your feet up. Rotate your torso side to side, touching the weight beside each hip.'],\n",
+"['Side Plank','side planks','ob','ab,sd','On one forearm, stack your feet and lift your hips so your body is straight. Hold, then switch sides.'],\n",
+"['Ab Wheel Rollout','ab rollout,ab roller,ab wheel','ab','la,fd','From your knees, roll the wheel forward as far as you can keep your back flat, then pull back using your abs.'],\n",
+"['Bicycle Crunch','bicycle crunches','ab,ob','','Lie on your back and bring opposite elbow to opposite knee, alternating sides while the other leg extends.'],\n",
+"['Low-to-High Cable Fly','low to high cable fly,low cable fly','ch','fd','Set the pulleys low and sweep the handles up and together to chest height. Hits the upper chest.'],\n",
+"['High-to-Low Cable Fly','high to low cable fly','ch','fd','Set the pulleys high and sweep the handles down and together toward your hips. Hits the lower chest.'],\n",
+"['Incline Dumbbell Fly','incline fly,incline db fly,incline dumbbell flye','ch','fd','On an incline bench, open your arms wide with a soft elbow bend, then bring the dumbbells together above your upper chest.'],\n",
+"['Incline Machine Press','incline chest press,incline machine chest press','ch','fd,tri','Adjust the seat so the handles start at upper-chest height. Press forward and up, then return slowly.'],\n",
+"['Smith Machine Bench Press','smith bench press,smith machine bench','ch','fd,tri','Lie under the bar with your eyes below it. Lower to mid-chest and press up along the fixed track.'],\n",
+"['Smith Machine Incline Press','smith incline press,smith machine incline','ch','fd,tri','Set the bench at 30\u201345\u00b0. Lower the bar to your upper chest and press up.'],\n",
+"['Decline Dumbbell Press','decline db press','ch','tri,fd','On a decline bench, lower the dumbbells beside your lower chest and press up.'],\n",
+"['Landmine Press','','fd,ch','tri,sd','Hold the end of the bar at your shoulder and press it up and forward, keeping your ribs down.'],\n",
+"['Incline Push-Up','incline pushup,incline push up','ch','fd,tri','Hands on a bench or bar, body in a straight line. Lower your chest to the edge, then push away.'],\n",
+"['Decline Push-Up','decline pushup,feet elevated push up','ch,fd','tri','Feet on a bench, hands on the floor. Lower your chest toward the floor and push back up.'],\n",
+"['Diamond Push-Up','diamond pushup,diamond push ups,close grip push up','tri','ch,fd','Hands close together under your chest, forming a diamond. Lower and push up with elbows tucked.'],\n",
+"['Dumbbell Pullover','pullover,dumbbell pull over','ch,la','tri','Lie across a bench holding one dumbbell overhead. Lower it behind your head with soft elbows, then pull it back over your chest.'],\n",
+"['Weighted Dip','weighted dips','ch,tri','fd','Same as a dip, with a belt or dumbbell adding weight. Lower under control and press up.'],\n",
+"['Machine Shoulder Press','shoulder press machine','fd,sd','tri','Set the seat so the handles start at shoulder height. Press overhead and lower slowly.'],\n",
+"['Smith Machine Shoulder Press','smith shoulder press','fd,sd','tri','Sit under the bar, lower it to chin height, then press overhead.'],\n",
+"['Push Press','','fd,sd','tri,qu','Dip your knees slightly, then drive up with your legs as you press the bar overhead.'],\n",
+"['Cable Lateral Raise','single arm cable lateral raise,cable side raise','sd','tr','Stand side-on to a low pulley and raise the handle out to shoulder height, then lower slowly.'],\n",
+"['Machine Lateral Raise','lateral raise machine','sd','tr','Sit with your arms against the pads and lift your elbows out to shoulder height.'],\n",
+"['Plate Front Raise','plate raise','fd','sd','Hold a plate with both hands and raise it to eye level, then lower slowly.'],\n",
+"['Cable Front Raise','','fd','sd','From a low pulley, raise the handle straight in front of you to shoulder height.'],\n",
+"['Bent-Over Lateral Raise','bent over lateral raise,rear lateral raise','rd','tr','Hinge forward and raise the dumbbells out to the sides, leading with your elbows.'],\n",
+"['Cable Rear Delt Fly','cable reverse fly','rd','tr','Cross the cables at shoulder height and pull the handles out and back, squeezing your upper back.'],\n",
+"['Band Pull-Apart','band pull apart,pull aparts,pull apart','rd','tr','Hold a band at chest height and pull it apart until it touches your chest, then return slowly.'],\n",
+"['Cable Upright Row','','sd,tr','bi','Pull a bar or rope up your body to chest height with elbows leading.'],\n",
+"['Cuban Press','','rd,sd','tr','Row the weight up, rotate your forearms to point up, press overhead, then reverse the move.'],\n",
+"['Neutral-Grip Pull-Up','neutral grip pull up,hammer grip pull up','la','bi,rd','Hang with palms facing each other. Pull your chest toward the handles, then lower fully.'],\n",
+"['Assisted Pull-Up','assisted pull up,machine assisted pull up','la','bi,rd','Kneel on the assist pad and pull your chin over the bar, lowering with control.'],\n",
+"['Close-Grip Lat Pulldown','close grip pulldown,v bar pulldown','la','bi','Use a narrow handle. Pull it to your upper chest with elbows down, then return slowly.'],\n",
+"['Reverse-Grip Lat Pulldown','reverse grip pulldown,underhand pulldown','la,bi','rd','Palms facing you, pull the bar to your upper chest and let it rise slowly.'],\n",
+"['Single-Arm Lat Pulldown','single arm pulldown,one arm lat pulldown','la','bi,rd','Pull one handle down to your shoulder, keeping your torso steady, then return slowly.'],\n",
+"['Chest-Supported Row','incline dumbbell row,seal row,chest supported dumbbell row','la,tr','bi,rd','Lie chest-down on an incline bench and row the weights to your ribs, squeezing your shoulder blades.'],\n",
+"['Machine Row','seated machine row,hammer strength row','la,tr','bi,rd','Chest on the pad, pull the handles back to your ribs and return under control.'],\n",
+"['Single-Arm Cable Row','one arm cable row','la','bi,rd','Sit tall and pull one handle to your hip, keeping your shoulders level, then return slowly.'],\n",
+"['Inverted Row','body row,australian pull up','la,tr','bi,rd','Lie under a bar, body straight, and pull your chest up to it. Lower with control.'],\n",
+"['Meadows Row','','la','bi,rd','Stand side-on to a landmine bar, hinge, and row the end of the bar toward your hip.'],\n",
+"['Rack Pull','','lb,tr,gl','ha,fo','Pull a bar from knee height in the rack, standing tall and squeezing your glutes at the top.'],\n",
+"['Sumo Deadlift','','gl,qu,ad','ha,lb','Wide stance, toes out, hands inside your knees. Push the floor away and stand tall.'],\n",
+"['Trap Bar Deadlift','hex bar deadlift','qu,gl','ha,lb,tr','Stand inside the bar, grip the handles, and stand up with a flat back.'],\n",
+"['Good Morning','good mornings','ha,lb','gl','Bar on your upper back. Push your hips back with soft knees until your torso is near parallel, then stand.'],\n",
+"['Reverse Hyperextension','reverse hyper','gl,lb','ha','Lying face-down, lift your legs until they line up with your body, then lower under control.'],\n",
+"['Superman','back raise','lb','gl','Lie face-down and lift your arms and legs off the floor together, pause, then lower.'],\n",
+"['Concentration Curl','','bi','fo','Seated, rest your elbow against your inner thigh and curl the dumbbell up slowly.'],\n",
+"['Spider Curl','','bi','fo','Lie chest-down on an incline bench and curl the weights with your arms hanging straight down.'],\n",
+"['Reverse Curl','reverse barbell curl','fo','bi','Overhand grip, curl the bar up with elbows at your sides, then lower slowly.'],\n",
+"['Zottman Curl','','bi,fo','','Curl up with palms facing you, turn your palms down at the top, and lower slowly.'],\n",
+"['Bayesian Curl','cable curl behind body','bi','fo','Face away from a low cable with your arm behind you and curl the handle up.'],\n",
+"['Drag Curl','','bi','fo','Pull the bar up along your torso, keeping elbows back, then lower slowly.'],\n",
+"['Rope Hammer Curl','cable hammer curl,rope curl','bi,fo','','Curl a rope with palms facing each other, keeping your elbows by your sides.'],\n",
+"['Machine Preacher Curl','machine curl,biceps curl machine','bi','fo','Rest your arms on the pad and curl the handles toward your shoulders.'],\n",
+"['Cable Overhead Triceps Extension','cable overhead tricep extension,overhead cable extension','tri','','Face away from a high cable, hands overhead, and extend your arms forward, keeping your elbows in.'],\n",
+"['Single-Arm Triceps Pushdown','one arm pushdown,single arm tricep pushdown','tri','','Push one handle down until your arm is straight, then return slowly.'],\n",
+"['Reverse-Grip Pushdown','reverse grip pushdown','tri','fo','Underhand grip, elbows tucked. Push down to straight arms and return under control.'],\n",
+"['Triceps Kickback','tricep kickback,triceps kickbacks','tri','','Hinge forward with your upper arm parallel to the floor and extend the dumbbell back.'],\n",
+"['JM Press','','tri','ch','A hybrid of skull crusher and close-grip press: lower the bar toward your chin and press up.'],\n",
+"['Machine Triceps Extension','triceps extension machine,tricep press machine','tri','','Press the handles down until your arms are straight, then return slowly.'],\n",
+"['Farmers Walk','farmer walk,farmer carry,farmers carry','fo,tr','ab,gl,qu','Hold heavy weights at your sides and walk tall with your shoulders back.'],\n",
+"['Reverse Wrist Curl','wrist extension','fo','','Forearms on your thighs, palms down, lift the weight with your wrists only.'],\n",
+"['Dead Hang','bar hang','fo','la','Hang from a bar with straight arms for time, shoulders active.'],\n",
+"['Smith Machine Squat','smith squat','qu,gl','ad,ha','Bar on your upper back, feet slightly forward. Squat to parallel and stand.'],\n",
+"['Box Squat','','gl,qu','ha,ad','Sit back to a box with control, pause lightly, then stand up.'],\n",
+"['Sissy Squat','','qu','','Rise onto your toes and lean back as you bend your knees, then return upright.'],\n",
+"['Pendulum Squat','','qu','gl','Back on the pad, lower under control and drive up through your whole foot.'],\n",
+"['Belt Squat','','qu,gl','ad','The load hangs from a belt. Squat down and stand, keeping your torso upright.'],\n",
+"['Single-Leg Press','single leg press','qu','gl','Press the platform with one leg and lower under control.'],\n",
+"['Lateral Lunge','side lunge','ad,qu,gl','ha','Step wide to one side, sit back on that leg and push back to the middle.'],\n",
+"['Curtsy Lunge','','gl,ad','qu','Step one leg behind and across, lower, then drive back up.'],\n",
+"['Dumbbell Romanian Deadlift','dumbbell rdl,db romanian deadlift','ha,gl','lb,fo','Hold dumbbells at your thighs, push your hips back until you feel a hamstring stretch, then stand.'],\n",
+"['Single-Leg Romanian Deadlift','single leg rdl,one leg rdl,single leg deadlift','ha,gl','lb,ab','Balance on one leg, hinge forward as the other leg rises behind you, then return.'],\n",
+"['Nordic Curl','nordic hamstring curl,nordic curls','ha','gl,ca','Kneel with your feet anchored and lower your torso forward slowly, then pull back up.'],\n",
+"['Glute Kickback','cable kickback,donkey kick,donkey kicks','gl','ha','Kick one leg back and up, squeezing your glute, without arching your lower back.'],\n",
+"['Cable Pull-Through','cable pull through,pull through','gl,ha','lb','Face away from a low cable. Hinge back, then drive your hips forward and squeeze your glutes.'],\n",
+"['Hip Abduction Machine','hip abduction,abductor machine,abduction machine','gl','','Sit with pads on the outside of your knees and push your legs apart, then return slowly.'],\n",
+"['Single-Leg Hip Thrust','single leg hip thrust','gl','ha','One foot on the floor, upper back on a bench. Drive your hips up and squeeze.'],\n",
+"['Sumo Squat','plie squat','ad,gl,qu','','Wide stance, toes out. Squat down with your chest up and push through your heels.'],\n",
+"['Wall Sit','','qu','gl','Back against a wall, thighs parallel to the floor. Hold for time.'],\n",
+"['Jump Squat','','qu,gl','ca','Squat down, then jump up explosively and land softly.'],\n",
+"['Box Jump','box jumps','qu,gl','ca','Swing your arms, jump onto a box and land softly, then step down.'],\n",
+"['Donkey Calf Raise','','ca','','Hinge forward at the hips and raise your heels as high as you can.'],\n",
+"['Leg Press Calf Raise','calf press','ca','','On the leg press, press the platform with your toes only and return with a stretch.'],\n",
+"['Sled Push','','qu,gl','ca,ab','Lean into the sled with straight arms and drive with short, powerful steps.'],\n",
+"['Copenhagen Plank','','ad','ob','Side plank with your top leg on a bench. Lift your hips and hold.'],\n",
+"['Cossack Squat','','ad,qu,gl','ha','Wide stance. Shift your weight to one side, squat deep on that leg, then switch.'],\n",
+"['Decline Sit-Up','decline sit up','ab','ob','Anchor your feet on a decline bench and curl up to sitting with control.'],\n",
+"['Reverse Crunch','','ab','ob','Lie on your back and curl your knees toward your chest, lifting your hips slightly.'],\n",
+"['Lying Leg Raise','','ab','qu','Lie flat and raise straight legs to vertical, then lower without touching the floor.'],\n",
+"['Dead Bug','dead bugs','ab','ob','On your back with arms and knees up, lower opposite arm and leg while keeping your lower back flat.'],\n",
+"['Bird Dog','','lb,gl','ab','On hands and knees, extend opposite arm and leg and hold briefly. Keep your hips level.'],\n",
+"['Mountain Climber','mountain climbers','ab','fd,qu','From a push-up position, drive your knees toward your chest in quick alternation.'],\n",
+"['Flutter Kicks','flutter kick','ab','qu','Lie on your back, lift your legs slightly and kick them up and down in small, quick motions.'],\n",
+"['V-Up','v up,v ups,jackknife','ab','qu','Lift your arms and legs together to touch your toes, then lower with control.'],\n",
+"['Hollow Hold','hollow body hold','ab','','Lie on your back, lift your shoulders and legs slightly with your lower back pressed down. Hold.'],\n",
+"['L-Sit','l sit','ab','tri,fd','Support yourself on parallettes or the floor with your legs straight out in front. Hold.'],\n",
+"['Windshield Wipers','windshield wiper','ob,ab','','Hanging or lying, swing your straight legs side to side under control.'],\n",
+"['Cable Woodchopper','woodchopper,wood chop,cable wood chop','ob','ab,sd','Rotate your torso and pull the cable diagonally across your body, then return slowly.'],\n",
+"['Pallof Press','','ob,ab','','Stand side-on to a cable, press the handle straight out and resist the rotation.'],\n",
+"['Suitcase Carry','','ob','fo,tr','Carry a heavy weight in one hand and walk tall without leaning.'],\n",
+"['Toes to Bar','t2b,toes 2 bar','ab','la,fo','Hang from a bar and lift your toes up to touch it, controlling the swing.'],\n",
+"['Landmine Twist','','ob','ab,sd','Hold the end of the bar and rotate it from side to side with your hips and torso.'],\n",
+"['Side Bend','dumbbell side bend,side bends','ob','','Hold a weight in one hand and bend sideways at the waist, then return upright.'],\n",
+"['Ab Machine Crunch','ab crunch machine,machine crunch','ab','','Curl your torso forward against the pad, then return slowly.'],\n",
+"['Power Clean','','gl,ha,tr','qu,lb,fo,sd','Pull the bar explosively from the floor, shrug and catch it on your shoulders.'],\n",
+"['Hang Clean','','tr,gl,ha','qu,fo','From knee height, extend your hips explosively and catch the bar on your shoulders.'],\n",
+"['Snatch','barbell snatch','gl,ha,tr,sd','qu,lb','Pull the bar from the floor to overhead in one fast motion.'],\n",
+"['Kettlebell Swing','kb swing,kettlebell swings','gl,ha','lb,fd,ab','Hinge back and snap your hips forward to swing the kettlebell to chest height.'],\n",
+"['Turkish Get-Up','turkish get up','sd,ab','gl,qu','Move from lying to standing while holding a weight overhead, then reverse the steps.'],\n",
+"['Thruster','thrusters','qu,fd,sd','gl,tri','Front squat, then drive up and press the weight overhead in one motion.'],\n",
+"['Burpee','burpees','qu,ch','tri,ab','Drop to a push-up, jump your feet in and jump up with your hands overhead.'],\n",
+"['Treadmill Run','running,treadmill,jogging','qu,ca','ha,gl','Cardio. Log minutes in the Reps box, and distance or speed in the Kg box if you like.'],\n",
+"['Cycling','stationary bike,spin bike','qu','ha,ca,gl','Cardio. Log minutes in the Reps box.'],\n",
+"['Rowing Machine','rower,erg,rowing','la,qu','bi,ha,gl','Cardio. Drive with your legs, lean back slightly and pull the handle to your ribs.'],\n",
+"['Jump Rope','skipping,skipping rope','ca','qu,fo','Cardio. Light bounces on the balls of your feet, wrists turning the rope.'],\n",
+"['Stair Climber','stairmaster,stair master','gl,qu','ca,ha','Cardio. Stay upright, step fully and avoid leaning on the rails.'],\n",
+"['Elliptical','cross trainer','qu,gl','ha,ca','Cardio. Keep your posture tall and drive through your heels.'],\n",
+"['Incline Walk','brisk walk,walking,treadmill walk','qu,ca','gl,ha','Cardio. Walk at a brisk pace, optionally on an incline.']\n",
+"];\n",
+"const LIB = RAW.map(function (r) {\n",
+"  return {\n",
+"    name: r[0],\n",
+"    aliases: r[1] ? r[1].split(',') : [],\n",
+"    p: r[2] ? r[2].split(',') : [],\n",
+"    s: r[3] ? r[3].split(',') : [],\n",
+"    how: r[4],\n",
+"    custom: false\n",
+"  };\n",
+"});\n",
+"\n",
+"function norm(s) {\n",
+"  return String(s).toLowerCase()\n",
+"    .replace(/\\bdbs?\\b/g, 'dumbbell').replace(/\\bbbs?\\b/g, 'barbell').replace(/&/g, ' and ')\n",
+"    .replace(/[^a-z0-9 ]+/g, ' ').split(/\\s+/).filter(Boolean)\n",
+"    .map(function (w) {\n",
+"      if (w.endsWith('sses')) return w.slice(0, -2);\n",
+"      if (w.endsWith('ss')) return w;\n",
+"      if (w.length > 2 && w.endsWith('s')) return w.slice(0, -1);\n",
+"      return w;\n",
+"    }).join(' ');\n",
+"}\n",
+"function buildIndex(items) {\n",
+"  const idx = [];\n",
+"  items.forEach(function (it) {\n",
+"    [it.name].concat(it.aliases || []).forEach(function (k) {\n",
+"      const n = norm(k);\n",
+"      if (n) idx.push({ n: n, it: it });\n",
+"    });\n",
+"  });\n",
+"  idx.sort(function (a, b) { return b.n.length - a.n.length; });\n",
+"  return idx;\n",
+"}\n",
+"function matchLine(line, idx) {\n",
+"  const L = ' ' + norm(line) + ' ';\n",
+"  for (let i = 0; i \u003c idx.length; i++) {\n",
+"    if (L.indexOf(' ' + idx[i].n + ' ') !== -1) return idx[i].it;\n",
+"  }\n",
+"  return null;\n",
+"}\n",
+"function matchStrict(name, idx) {\n",
+"  const n = norm(name);\n",
+"  for (let i = 0; i \u003c idx.length; i++) if (idx[i].n === n) return idx[i].it;\n",
+"  return null;\n",
+"}\n",
+"function stripBullet(s) {\n",
+"  return s.replace(/^[\\s\u00a0]*(?:[-\u2022*\u00b7\u25aa\u25cf\u25cb\u25e6\u25ba\u25b6>\u2013\u2014\u2022\u25cf\u25aa\uf0b7\uf0a7\uf0d8\uf076]+\\s*|\\(?\\d{1,2}[.)]\\s+)/, '').trim();\n",
+"}\n",
+"const NUMRANGE = '(\\\\d{1,3}(?:\\\\s*(?:-|\u2013|\u2014|to)\\\\s*\\\\d{1,3})?)';\n",
+"function readSetsReps(line) {\n",
+"  const L = String(line).replace(/\u00d7|\u2715|\u2716/g, 'x');\n",
+"  let m, sets, reps;\n",
+"  // 4 x 10, 4x10-12\n",
+"  m = L.match(new RegExp('(\\\\d{1,2})\\\\s*(?:x|\\\\*)\\\\s*' + NUMRANGE + '(?!\\\\d)', 'i'));\n",
+"  if (m) { sets = +m[1]; reps = m[2]; }\n",
+"  // 10 reps x 4 sets / 12 reps, 3 sets\n",
+"  if (!m) { m = L.match(new RegExp(NUMRANGE + '\\\\s*reps?\\\\s*(?:x|,|/|-|for|of)?\\\\s*(\\\\d{1,2})\\\\s*sets?', 'i')); if (m) { reps = m[1]; sets = +m[2]; } }\n",
+"  // 4 sets x 10 reps / 4 sets of 10 / 4 sets, 10 reps\n",
+"  if (!m) { m = L.match(new RegExp('(\\\\d{1,2})\\\\s*sets?\\\\s*(?:of|x|,|:|-|/)?\\\\s*' + NUMRANGE + '(?:\\\\s*reps?)?', 'i')); if (m) { sets = +m[1]; reps = m[2]; } }\n",
+"  // Sets: 4  Reps: 10\n",
+"  if (!m) {\n",
+"    const a = L.match(/sets?\\s*[:=]?\\s*(\\d{1,2})/i);\n",
+"    const b = L.match(new RegExp('reps?\\\\s*[:=]?\\\\s*' + NUMRANGE, 'i'));\n",
+"    if (a && b) { sets = +a[1]; reps = b[1]; m = { 0: a[0] + ' ' + b[0], two: [a[0], b[0]] }; }\n",
+"  }\n",
+"  // table row: \"Bench Press | 4 | 10\"  or \"Bench Press 4 10-12\"\n",
+"  if (!m) {\n",
+"    const t = L.match(new RegExp('^(.*?[A-Za-z\\\\)])[\\\\s|:,.\\\\-\u2013]*(\\\\d{1,2})\\\\s*[|,/\\\\s]\\\\s*' + NUMRANGE + '\\\\s*(?:reps?)?\\\\s*$', 'i'));\n",
+"    if (t && +t[2] >= 1 && +t[2] \u003c= 12) { sets = +t[2]; reps = t[3]; return { sets: sets, reps: reps.replace(/\\s+/g, '').replace(/to|\u2014|\u2013/g, '-'), rest: t[1] }; }\n",
+"  }\n",
+"  // \"3 sets\" only\n",
+"  if (!m) { const s1 = L.match(/(\\d{1,2})\\s*sets?\\b/i); if (s1) { sets = +s1[1]; reps = '10'; m = s1; } }\n",
+"  // timed: \"Plank 60 sec\"\n",
+"  if (!m) { const tm = L.match(/(\\d{1,3})\\s*(?:sec|secs|seconds)\\b/i); if (tm) { sets = 3; reps = tm[1] + 's'; m = tm; } }\n",
+"  if (!m || !(sets >= 1 && sets \u003c= 12)) return null;\n",
+"  let rest = L;\n",
+"  if (m.two) m.two.forEach(function (x) { rest = rest.replace(x, ' '); });\n",
+"  else rest = rest.replace(m[0], ' ');\n",
+"  return { sets: sets, reps: String(reps).replace(/\\s+/g, '').replace(/to|\u2014|\u2013/g, '-'), rest: rest };\n",
+"}\n",
+"function cleanName(s) {\n",
+"  return s.replace(/\\(.*?\\)/g, ' ').replace(/[|:;,]+/g, ' ')\n",
+"    .replace(/\\b\\d+\\s*(?:kg|lbs?|min|mins|sec|secs|s)\\b/ig, ' ')\n",
+"    .replace(/^[\\s\\-\u2013\u2014.]+|[\\s\\-\u2013\u2014.]+$/g, '').replace(/\\s+/g, ' ').trim();\n",
+"}\n",
+"function titleCase(s) {\n",
+"  return s.toLowerCase().replace(/(^|[\\s-])([a-z])/g, function (_, a, b) { return a + b.toUpperCase(); });\n",
+"}\n",
+"const WD_LEAD = /^(monday|mon|tuesday|tues|tue|wednesday|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat|sunday|sun)\\b\\.?\\s*(?:[:\\-\u2013\u2014|]\\s*)?(.*)$/i;\n",
+"const WD_ANY = /\\b(monday|mon|tuesday|tues|tue|wednesday|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat|sunday|sun)\\b/i;\n",
+"const SKIP_LINE = /^(warm[\\s-]?up|cool[\\s-]?down|rest|off\\b|note|notes|tip|tips|stretch|stretching|cardio|total|week|weeks|exercise|exercises|workout|sets?|reps?|day|program|plan|schedule|name|muscle|target|focus|goal|instructions?|page|copyright|www|http)/i;\n",
+"function dayFromWord(w) {\n",
+"  const k = w.toLowerCase().slice(0, 3);\n",
+"  return DAYS.filter(function (d) { return d.toLowerCase() === k; })[0] || null;\n",
+"}\n",
+"const WD_G = /\\b(monday|mon|tuesday|tues|tue|wednesday|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat|sunday|sun)\\b/ig;\n",
+"const SECTION_END = /^(part\\s*\\d|post[\\s-]?workout|diet|nutrition|meal|cardio|breakfast|lunch|dinner|pre[\\s-]?workout|before bed|strict|gym rule|protein)/i;\n",
+"function weekdaysIn(line) {\n",
+"  const out = []; let m;\n",
+"  WD_G.lastIndex = 0;\n",
+"  while ((m = WD_G.exec(line))) { const d = dayFromWord(m[1]); if (d && out.indexOf(d) === -1) out.push(d); }\n",
+"  return out;\n",
+"}\n",
+"function parsePlanText(text, idx) {\n",
+"  const lines = String(text).replace(/[\u200b\ufeff]/g, '').split(/\\r?\\n/).map(function (s) { return s.replace(/[\\s\u00a0]+/g, ' ').trim(); }).filter(Boolean);\n",
+"  function run(mode) {\n",
+"    const days = {}, labels = {};\n",
+"    let curs = [], any = false, fresh = false, skip = false;\n",
+"    const tableMode = lines.some(function (l) { return /\\bsets\\b/i.test(l) && /\\breps\\b/i.test(l); });\n",
+"    function ensure(d) { if (!days[d]) days[d] = []; }\n",
+"    function setLabel(ds, lab) {\n",
+"      lab = (lab || '').replace(/\\b(day|workout)\\b/ig, ' ').replace(/[\\/+]/g, ' ').replace(/\\s+/g, ' ').replace(/^[&\\s]+|[&\\s]+$/g, '').trim();\n",
+"      if (lab && lab.length \u003c= 40 && !SKIP_LINE.test(lab)) ds.forEach(function (d) { if (!labels[d]) labels[d] = titleCase(lab); });\n",
+"    }\n",
+"    for (let i = 0; i \u003c lines.length; i++) {\n",
+"      if (skip) { skip = false; continue; }\n",
+"      let line = stripBullet(lines[i]);\n",
+"      if (!line) continue;\n",
+"      if (SECTION_END.test(line)) { curs = []; fresh = false; continue; }\n",
+"      let sr = readSetsReps(line);\n",
+"      let lead = false;\n",
+"      if (mode === 'weekday') {\n",
+"        const hdr = line.indexOf('|') > -1 ? line.split('|')[0].trim() : line;\n",
+"        const wds = weekdaysIn(hdr);\n",
+"        if (wds.length && !readSetsReps(hdr) && hdr.length \u003c= 70 && !matchLine(hdr.replace(WD_G, ' '), idx)) {\n",
+"          curs = wds; wds.forEach(ensure); any = true; fresh = true;\n",
+"          setLabel(wds, cleanName(hdr.replace(WD_G, ' ').replace(/[()]/g, ' ')));\n",
+"          continue;\n",
+"        }\n",
+"        const m = line.match(WD_LEAD);\n",
+"        if (m) {\n",
+"          const d = dayFromWord(m[1]);\n",
+"          curs = [d]; ensure(d); any = true; fresh = true; lead = true;\n",
+"          line = m[2].trim();\n",
+"          if (!line) continue;\n",
+"          sr = readSetsReps(line);\n",
+"          if (!sr && !matchLine(line, idx)) { setLabel([d], cleanName(line.replace(/[()]/g, ' '))); continue; }\n",
+"        }\n",
+"      } else {\n",
+"        const m = line.match(/^day\\s*([1-7])\\b\\s*(?:[:\\-\u2013\u2014|]\\s*)?(.*)$/i);\n",
+"        if (m) {\n",
+"          const d = DAYS[+m[1] - 1];\n",
+"          curs = [d]; ensure(d); any = true; fresh = true; lead = true;\n",
+"          line = m[2].trim();\n",
+"          if (!line) continue;\n",
+"          sr = readSetsReps(line);\n",
+"          if (!sr && !matchLine(line, idx)) { setLabel([d], cleanName(line.replace(/[()]/g, ' '))); continue; }\n",
+"        }\n",
+"      }\n",
+"      if (!curs.length) continue;\n",
+"      if (!sr && SKIP_LINE.test(line)) continue;\n",
+"      const src = sr ? sr.rest : line;\n",
+"      const hit = matchLine(src, idx);\n",
+"      if (hit && !sr) {\n",
+"        // a table row that wrapped onto the next line: \"Pec Fly Machine ... Chest Stretch &\" / \"Isolation 3 x 10-12\"\n",
+"        const nx = lines[i + 1] ? stripBullet(lines[i + 1]) : '';\n",
+"        const nsr = nx ? readSetsReps(nx) : null;\n",
+"        if (nsr && !weekdaysIn(nx).length && !matchLine(nsr.rest, idx) && cleanName(nsr.rest).split(' ').filter(Boolean).length \u003c= 3) { sr = nsr; skip = true; }\n",
+"      }\n",
+"      let name;\n",
+"      if (hit) name = hit.name;\n",
+"      else {\n",
+"        name = cleanName(src);\n",
+"        if (!name || name.length > 48 || !/[a-z]/i.test(name)) continue;\n",
+"        if (SKIP_LINE.test(name)) continue;\n",
+"        if (!sr) {\n",
+"          if (tableMode) continue;\n",
+"          const words = name.split(' ').length;\n",
+"          if (words > 5 || /[0-9.!?]/.test(name) || name.length \u003c 3) continue;\n",
+"          if (fresh) { setLabel(curs, name); fresh = false; continue; }\n",
+"        }\n",
+"        name = titleCase(name);\n",
+"      }\n",
+"      fresh = false;\n",
+"      curs.forEach(function (d) {\n",
+"        const prev = days[d][days[d].length - 1];\n",
+"        if (prev && norm(prev.name) === norm(name) && !sr) return;\n",
+"        days[d].push({ name: name, sets: sr ? sr.sets : 3, reps: sr ? sr.reps : '10', known: !!hit });\n",
+"      });\n",
+"    }\n",
+"    return { days: days, labels: labels, any: any };\n",
+"  }\n",
+"  let mode = 'weekday';\n",
+"  let r = run('weekday');\n",
+"  if (!r.any) { r = run('daynum'); mode = 'daynum'; }\n",
+"  const out = {}, lab = {};\n",
+"  let count = 0;\n",
+"  DAYS.forEach(function (d) {\n",
+"    if (r.days[d] && r.days[d].length) { out[d] = r.days[d]; count += r.days[d].length; if (r.labels[d]) lab[d] = r.labels[d]; }\n",
+"  });\n",
+"  return { days: out, labels: lab, mode: mode, count: count };\n",
+"}\n",
+"/*PURE-END*/\n",
+"\n",
+"/* ---------- helpers ---------- */\n",
+"const $ = function (s, r) { return (r || document).querySelector(s); };\n",
+"function el(tag, attrs) {\n",
+"  const n = document.createElement(tag);\n",
+"  if (attrs) {\n",
+"    Object.keys(attrs).forEach(function (k) {\n",
+"      const v = attrs[k];\n",
+"      if (v == null || v === false) return;\n",
+"      if (k === 'class') n.className = v;\n",
+"      else if (k === 'text') n.textContent = v;\n",
+"      else if (k === 'value') n.value = v;\n",
+"      else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), v);\n",
+"      else n.setAttribute(k, v === true ? '' : v);\n",
+"    });\n",
+"  }\n",
+"  for (let i = 2; i \u003c arguments.length; i++) {\n",
+"    const kids = [].concat(arguments[i]);\n",
+"    kids.forEach(function (c) {\n",
+"      if (c == null || c === false) return;\n",
+"      n.append(c.nodeType ? c : document.createTextNode(String(c)));\n",
+"    });\n",
+"  }\n",
+"  return n;\n",
+"}\n",
+"const pad = function (n) { return String(n).padStart(2, '0'); };\n",
+"const dkey = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };\n",
+"const parseKey = function (k) { const p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };\n",
+"const dayCode = function (d) { return DAYS[(d.getDay() + 6) % 7]; };\n",
+"const fmtDate = function (d) { return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); };\n",
+"const num = function (v) { const n = parseFloat(v); return isFinite(n) ? n : 0; };\n",
+"const clone = function (o) { return JSON.parse(JSON.stringify(o)); };\n",
+"const muscleNames = function (ids) { return ids.filter(function (i) { return MUSCLES[i]; }).map(function (i) { return MUSCLES[i]; }); };\n",
+"\n",
+"/* ---------- state ---------- */\n",
+"const S = { plan: {}, labels: {}, custom: [], logs: {} };\n",
+"DAYS.forEach(function (d) { S.plan[d] = []; });\n",
+"let ALL = [], INDEX = [], BYNAME = {};\n",
+"function rebuildIndex() {\n",
+"  ALL = LIB.concat(S.custom.map(function (c) {\n",
+"    return { name: c.name, aliases: [], p: c.p || [], s: c.s || [], how: c.how || '', custom: true };\n",
+"  }));\n",
+"  INDEX = buildIndex(ALL);\n",
+"  BYNAME = {};\n",
+"  ALL.forEach(function (it) { BYNAME[norm(it.name)] = it; });\n",
+"}\n",
+"function findEx(name) { return BYNAME[norm(name || '')] || null; }\n",
+"rebuildIndex();\n",
+"\n",
+"let tab = 'today';\n",
+"let curDate = dkey(new Date());\n",
+"let selected = 'Incline Dumbbell Press';\n",
+"const expanded = {};\n",
+"let importPreview = null;\n",
+"/* ---------- AI scanner (Google Gemini, key stays on this device) ---------- */\n",
+"const AIK = {\n",
+"  get: function () { try { return (H && H.aiKey && H.aiKey()) || ''; } catch (e) { return ''; } },\n",
+"  set: function (k) { try { if (H && H.setAiKey) H.setAiKey(k); } catch (e) {} },\n",
+"  check: async function (k) {\n",
+"    try {\n",
+"      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': k } });\n",
+"      if (r.ok) return 'ok';\n",
+"      if (r.status === 400 || r.status === 401 || r.status === 403) return 'bad';\n",
+"      return 'unknown';\n",
+"    } catch (e) { return 'unknown'; }\n",
+"  }\n",
+"};\n",
+"function aiErr(code) { const e = new Error(code); e.code = code; return e; }\n",
+"function aiB64(blob) {\n",
+"  return new Promise(function (res, rej) {\n",
+"    const r = new FileReader();\n",
+"    r.onload = function () { res(String(r.result).split(',')[1] || ''); };\n",
+"    r.onerror = function () { rej(aiErr('image_rejected')); };\n",
+"    r.readAsDataURL(blob);\n",
+"  });\n",
+"}\n",
+"let aiModel = null;\n",
+"async function aiFlashModels(key) {\n",
+"  try {\n",
+"    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });\n",
+"    const j = await r.json();\n",
+"    return (j.models || []).filter(function (m) {\n",
+"      return /flash/i.test(m.name) && !/lite|image|tts|live|audio|embed|thinking|exp/i.test(m.name) && (m.supportedGenerationMethods || []).indexOf('generateContent') > -1;\n",
+"    }).map(function (m) { return m.name.replace(/^models\\//, ''); }).sort().reverse();\n",
+"  } catch (e) { return []; }\n",
+"}\n",
+"const sampleFn = {\n",
+"  limits: async function () { return AIK.get() ? { images: { maxCount: 8 } } : null; },\n",
+"  json: async function (prompt, opts) {\n",
+"    opts = opts || {};\n",
+"    const key = AIK.get();\n",
+"    if (!key) throw aiErr('no_key');\n",
+"    const parts = [{ text: prompt }];\n",
+"    let total = 0;\n",
+"    for (const b of (opts.images || [])) {\n",
+"      total += b.size || 0;\n",
+"      if (total > 18 * 1024 * 1024) throw aiErr('too_big');\n",
+"      parts.push({ inline_data: { mime_type: b.type || 'application/pdf', data: await aiB64(b) } });\n",
+"    }\n",
+"    const body = JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.1 } });\n",
+"    let models = [aiModel, 'gemini-flash-latest'].filter(function (m, i, arr) { return m && arr.indexOf(m) === i; }), looked = false;\n",
+"    for (let i = 0; i \u003c models.length; i++) {\n",
+"      let r;\n",
+"      try {\n",
+"        r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: body, signal: opts.signal });\n",
+"      } catch (e) { if (e && e.name === 'AbortError') throw aiErr('cancelled'); throw aiErr('network'); }\n",
+"      if (r.status === 404 && !looked) { looked = true; models = models.concat((await aiFlashModels(key)).filter(function (m) { return models.indexOf(m) === -1; })); continue; }\n",
+"      if (r.status === 404) continue;\n",
+"      if (r.status === 400 || r.status === 401 || r.status === 403) {\n",
+"        let t = ''; try { t = (await r.json()).error.message || ''; } catch (e) {}\n",
+"        throw aiErr(/key|permission|denied|unauth/i.test(t) || r.status !== 400 ? 'bad_key' : 'ai_failed');\n",
+"      }\n",
+"      if (r.status === 429 || r.status === 503 || r.status === 500) throw aiErr('rate_limited');\n",
+"      if (!r.ok) throw aiErr('ai_failed');\n",
+"      aiModel = models[i];\n",
+"      const j = await r.json();\n",
+"      if (j.promptFeedback && j.promptFeedback.blockReason) throw aiErr('blocked');\n",
+"      const c = j.candidates && j.candidates[0];\n",
+"      let txt = c && c.content && c.content.parts ? c.content.parts.map(function (p) { return p.text || ''; }).join('') : '';\n",
+"      txt = txt.trim().replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/, '');\n",
+"      try { return JSON.parse(txt); } catch (e) { throw aiErr('invalid_json'); }\n",
+"    }\n",
+"    throw aiErr('ai_failed');\n",
+"  }\n",
+"};\n",
+"\n",
+"/* ---------- storage: bridge to the host app ---------- */\n",
+"const H = (window.parent && window.parent.WK) || null;\n",
+"const Store = {\n",
+"  mode: 'host',\n",
+"  loadAll: function () {\n",
+"    const d = H ? H.load() : null;\n",
+"    return d || { plan: null, labels: {}, custom: [], logs: {} };\n",
+"  },\n",
+"  write: function (kind, key) {\n",
+"    if (!H) return;\n",
+"    if (kind === 'plan') H.savePlan(S.plan, S.labels);\n",
+"    else if (kind === 'custom') H.saveCustom(S.custom);\n",
+"    else if (kind === 'log') H.saveLog(key, S.logs[key] || null);\n",
+"  }\n",
+"};\n",
+"const chains = {};\n",
+"const timers = {};\n",
+"function queue(kind, key) {\n",
+"  const id = kind + ':' + (key || '');\n",
+"  setStatus('saving');\n",
+"  chains[id] = (chains[id] || Promise.resolve()).then(function () { return Store.write(kind, key); })\n",
+"    .then(function () { setStatus('saved'); })\n",
+"    .catch(function () { setStatus('error'); });\n",
+"}\n",
+"function saveLogSoon(date) {\n",
+"  setStatus('saving');\n",
+"  clearTimeout(timers[date]);\n",
+"  timers[date] = setTimeout(function () { delete timers[date]; queue('log', date); }, 600);\n",
+"}\n",
+"function savePlan() { queue('plan'); }\n",
+"function saveCustom() { queue('custom'); }\n",
+"function flushAll() {\n",
+"  Object.keys(timers).forEach(function (d) { clearTimeout(timers[d]); delete timers[d]; queue('log', d); });\n",
+"}\n",
+"document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushAll(); });\n",
+"window.addEventListener('pagehide', flushAll);\n",
+"\n",
+"function setStatus(kind) {\n",
+"  const n = $('#status');\n",
+"  n.classList.toggle('err', kind === 'error');\n",
+"  const where = '';\n",
+"  n.textContent = kind === 'saving' ? 'Saving\u2026' : kind === 'error' ? 'Could not save. Check your connection.' :\n",
+"    kind === 'loading' ? 'Loading your data\u2026' : kind === 'fallback' ? 'Cloud storage unavailable. Saving on this device.' :\n",
+"    kind === 'saved' ? 'Saved' + where : '';\n",
+"}\n",
+"\n",
+"/* ---------- toast ---------- */\n",
+"let toastTimer;\n",
+"function toast(msg, action) {\n",
+"  const t = $('#toast');\n",
+"  t.replaceChildren(el('span', { text: msg }));\n",
+"  if (action) t.append(el('button', { onclick: function () { t.hidden = true; action.fn(); } }, action.label));\n",
+"  t.hidden = false;\n",
+"  clearTimeout(toastTimer);\n",
+"  toastTimer = setTimeout(function () { t.hidden = true; }, 6000);\n",
+"}\n",
+"\n",
+"/* ---------- body map ---------- */\n",
+"const SIL = {\n",
+"  torso: 'M100 54 C86 56 72 60 66 70 C62 84 66 110 72 130 C74 150 74 175 76 196 C80 206 90 210 100 210 C110 210 120 206 124 196 C126 175 126 150 128 130 C134 110 138 84 134 70 C128 60 114 56 100 54 Z',\n",
+"  arm: 'M64 68 C50 66 40 74 38 90 C34 116 33 140 31 160 C29 176 29 188 31 196 C35 202 44 202 48 196 C50 184 52 170 56 150 C60 128 64 104 66 84 Z',\n",
+"  leg: 'M76 200 C70 224 68 256 70 284 C68 310 68 338 70 366 C70 376 68 384 68 392 C72 398 86 398 92 392 C92 384 92 376 92 366 C94 338 94 310 92 284 C98 256 100 230 100 206 Z'\n",
+"};\n",
+"const BI = 'M42 104 C38 114 38 128 42 138 C48 142 56 140 58 134 C60 124 60 112 58 100 C52 98 46 100 42 104 Z';\n",
+"const FO = 'M36 144 C34 158 33 172 33 184 C37 188 43 188 47 184 C50 170 52 156 54 144 C48 140 42 140 36 144 Z';\n",
+"const SD = 'M56 68 C46 68 40 76 38 90 C38 98 42 102 48 100 C52 92 54 80 56 68 Z';\n",
+"const FD = 'M64 68 L56 68 C54 80 52 92 48 100 C54 102 62 98 66 90 C68 82 66 74 64 68 Z';\n",
+"const CA = 'M74 298 C70 316 70 338 74 358 C80 364 88 362 90 356 C94 336 94 316 92 298 C86 294 78 294 74 298 Z';\n",
+"const SHAPES = {\n",
+"  front: {\n",
+"    ch: ['M98 74 C88 68 74 70 68 80 C65 92 68 106 78 112 C88 116 96 114 98 112 Z'],\n",
+"    ab: ['M100 118 L100 198 C92 198 86 192 84 184 L84 124 C88 120 94 118 100 118 Z'],\n",
+"    ob: ['M82 120 C79 128 77 142 77 160 C77 176 78 186 80 192 L84 186 L84 126 Z'],\n",
+"    tr: ['M98 54 C88 56 78 60 70 66 C74 74 86 70 98 64 Z'],\n",
+"    sd: [SD], fd: [FD], bi: [BI], fo: [FO],\n",
+"    qu: ['M98 208 C90 204 80 206 74 214 C70 236 70 262 74 282 C80 290 90 290 94 284 C98 262 100 232 98 208 Z'],\n",
+"    ad: ['M100 212 C100 236 98 262 94 282 C90 270 92 240 100 212 Z'],\n",
+"    ca: [CA]\n",
+"  },\n",
+"  back: {\n",
+"    tr: ['M98 52 C90 54 80 58 68 66 C74 82 90 98 98 108 Z'],\n",
+"    la: ['M96 112 C86 102 76 98 69 100 C68 114 72 134 80 150 C86 160 94 162 98 160 Z'],\n",
+"    lb: ['M98 162 C92 164 86 170 84 180 L84 194 C90 198 96 198 98 198 Z'],\n",
+"    sd: [SD], rd: [FD], tri: [BI], fo: [FO],\n",
+"    gl: ['M98 200 C88 198 78 202 74 212 C74 226 82 236 92 236 C98 234 100 226 100 216 Z'],\n",
+"    ha: ['M74 242 C70 258 70 276 74 290 C80 296 90 296 94 290 C98 276 100 258 98 242 C90 246 80 246 74 242 Z'],\n",
+"    ca: [CA]\n",
+"  }\n",
+"};\n",
+"const MIRROR = 'matrix(-1 0 0 1 200 0)';\n",
+"function figureSVG(view) {\n",
+"  let s = '\u003csvg viewBox=\"0 0 200 404\" role=\"img\" aria-label=\"' + (view === 'front' ? 'Front' : 'Back') + ' view of a male body with trained muscles highlighted\">';\n",
+"  s += '\u003cg class=\"sil\">\u003ccircle cx=\"100\" cy=\"26\" r=\"17\"/>\u003crect x=\"92\" y=\"40\" width=\"16\" height=\"16\" rx=\"4\"/>' +\n",
+"    '\u003cpath d=\"' + SIL.torso + '\"/>\u003cpath d=\"' + SIL.arm + '\"/>\u003cpath d=\"' + SIL.arm + '\" transform=\"' + MIRROR + '\"/>' +\n",
+"    '\u003cpath d=\"' + SIL.leg + '\"/>\u003cpath d=\"' + SIL.leg + '\" transform=\"' + MIRROR + '\"/>\u003c/g>';\n",
+"  const shapes = SHAPES[view];\n",
+"  Object.keys(shapes).forEach(function (id) {\n",
+"    s += '\u003cg class=\"m\" data-m=\"' + id + '\">';\n",
+"    shapes[id].forEach(function (d) { s += '\u003cpath d=\"' + d + '\"/>\u003cpath d=\"' + d + '\" transform=\"' + MIRROR + '\"/>'; });\n",
+"    s += '\u003c/g>';\n",
+"  });\n",
+"  if (view === 'front') s += '\u003cpath class=\"detail\" d=\"M86 140 H114 M86 160 H114 M86 180 H114 M100 118 V198\"/>';\n",
+"  else s += '\u003cpath class=\"detail\" d=\"M100 66 V198\"/>';\n",
+"  return s + '\u003c/svg>';\n",
+"}\n",
+"function highlight(info) {\n",
+"  document.querySelectorAll('.m').forEach(function (g) { g.classList.remove('p', 's'); });\n",
+"  if (!info) return;\n",
+"  info.s.forEach(function (id) { if (MUSCLES[id]) document.querySelectorAll('[data-m=\"' + id + '\"]').forEach(function (g) { g.classList.add('s'); }); });\n",
+"  info.p.forEach(function (id) { if (MUSCLES[id]) document.querySelectorAll('[data-m=\"' + id + '\"]').forEach(function (g) { g.classList.remove('s'); g.classList.add('p'); }); });\n",
+"}\n",
+"let panelBuilt = false;\n",
+"function renderPanel() {\n",
+"  const panel = $('#panel');\n",
+"  if (!panelBuilt) {\n",
+"    panel.replaceChildren(\n",
+"      el('div', { class: 'eyebrow', text: 'Muscles worked' }),\n",
+"      el('h2', { class: 'ex-title', id: 'p-title' }),\n",
+"      el('div', { class: 'chips', id: 'p-chips' }),\n",
+"      el('div', { class: 'figs' },\n",
+"        el('figure', { class: 'fig', id: 'fig-front', style: 'margin:0' }, el('figcaption', { text: 'FRONT' })),\n",
+"        el('figure', { class: 'fig', id: 'fig-back', style: 'margin:0' }, el('figcaption', { text: 'BACK' }))),\n",
+"      el('div', { class: 'legend' },\n",
+"        el('span', {}, el('i', { style: 'background:var(--heat)' }), 'Main muscle'),\n",
+"        el('span', {}, el('i', { style: 'background:var(--heat-soft);border:1px solid var(--heat)' }), 'Helps')),\n",
+"      el('p', { class: 'how', id: 'p-how' }),\n",
+"      el('div', { class: 'panel-actions', id: 'p-actions' }));\n",
+"    ['front', 'back'].forEach(function (v) {\n",
+"      const fig = $('#fig-' + v);\n",
+"      fig.insertAdjacentHTML('afterbegin', figureSVG(v));\n",
+"    });\n",
+"    panelBuilt = true;\n",
+"  }\n",
+"  const info = findEx(selected);\n",
+"  $('#p-title').textContent = selected;\n",
+"  const chips = $('#p-chips');\n",
+"  chips.replaceChildren();\n",
+"  if (info) {\n",
+"    info.p.forEach(function (id) { if (MUSCLES[id]) chips.append(el('span', { class: 'chip hot', text: MUSCLES[id] })); });\n",
+"    info.s.forEach(function (id) { if (MUSCLES[id]) chips.append(el('span', { class: 'chip warm', text: MUSCLES[id] })); });\n",
+"  }\n",
+"  const actions = $('#p-actions');\n",
+"  actions.replaceChildren();\n",
+"  if (info && !(info.p.length || info.s.length)) {\n",
+"    chips.append(el('span', { class: 'chip', text: 'Muscles not set' }));\n",
+"  }\n",
+"  let how = info ? info.how : '';\n",
+"  if (info && info.custom) {\n",
+"    how = how || 'Your own exercise.';\n",
+"    actions.append(el('button', { class: 'btn small', onclick: function () { customModal(info.name, function () { renderAll(); }, true); } }, 'Edit muscles'));\n",
+"  }\n",
+"  if (!info) how = 'Pick an exercise to see which muscles it trains.';\n",
+"  $('#p-how').textContent = how;\n",
+"  $('#p-how').hidden = !how;\n",
+"  highlight(info);\n",
+"}\n",
+"function select(name, scroll) {\n",
+"  selected = name;\n",
+"  renderPanel();\n",
+"  if (scroll && window.innerWidth \u003c= 860) {\n",
+"    const r = $('#panel').getBoundingClientRect();\n",
+"    if (r.top \u003c 0 || r.bottom > window.innerHeight) $('#panel').scrollIntoView({ behavior: 'smooth', block: 'start' });\n",
+"  }\n",
+"}\n",
+"\n",
+"/* ---------- combobox ---------- */\n",
+"const POPULAR = ['Barbell Bench Press', 'Incline Dumbbell Press', 'Barbell Squat', 'Lat Pulldown', 'Overhead Press', 'Barbell Curl', 'Deadlift', 'Lateral Raise'];\n",
+"function suggest(q) {\n",
+"  const nq = norm(q);\n",
+"  let res = [];\n",
+"  if (!nq) {\n",
+"    res = POPULAR.map(findEx).filter(Boolean).map(function (it) { return { it: it }; });\n",
+"    return res;\n",
+"  }\n",
+"  const starts = [], inc = [];\n",
+"  ALL.forEach(function (it) {\n",
+"    const keys = [norm(it.name)].concat(it.aliases.map(norm));\n",
+"    if (keys.some(function (k) { return k.indexOf(nq) === 0 || k.split(' ').some(function (w) { return w.indexOf(nq) === 0; }); })) starts.push({ it: it });\n",
+"    else if (keys.some(function (k) { return k.indexOf(nq) !== -1; })) inc.push({ it: it });\n",
+"  });\n",
+"  res = starts.concat(inc).slice(0, 7);\n",
+"  const exact = findEx(q);\n",
+"  if (!exact) res.push({ create: q.trim() });\n",
+"  return res;\n",
+"}\n",
+"function makeCombo(placeholder, onPick, id) {\n",
+"  const input = el('input', { class: 'input', type: 'text', id: id, placeholder: placeholder, autocomplete: 'off', role: 'combobox', 'aria-expanded': 'false', 'aria-autocomplete': 'list' });\n",
+"  const list = el('div', { class: 'combo-list', role: 'listbox', hidden: true });\n",
+"  const wrap = el('div', { class: 'combo' }, input, list);\n",
+"  let items = [], active = -1;\n",
+"  function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1; }\n",
+"  function paint() {\n",
+"    list.replaceChildren();\n",
+"    items.forEach(function (x, i) {\n",
+"      const label = x.create ? 'Add \u201c' + x.create + '\u201d as a new exercise' : x.it.name;\n",
+"      const hint = x.create ? '' : muscleNames(x.it.p).join(', ');\n",
+"      const b = el('button', { type: 'button', class: 'combo-item', role: 'option', 'aria-selected': i === active ? 'true' : 'false' },\n",
+"        el('span', { text: label }), hint ? el('small', { text: hint }) : null);\n",
+"      b.addEventListener('mousedown', function (e) { e.preventDefault(); choose(x); });\n",
+"      list.append(b);\n",
+"    });\n",
+"    list.hidden = !items.length;\n",
+"    input.setAttribute('aria-expanded', items.length ? 'true' : 'false');\n",
+"  }\n",
+"  function refresh() { items = suggest(input.value); active = -1; paint(); }\n",
+"  function choose(x) {\n",
+"    close();\n",
+"    if (x.create) customModal(x.create, function (name) { input.value = ''; onPick(name); });\n",
+"    else { input.value = ''; onPick(x.it.name); }\n",
+"  }\n",
+"  input.addEventListener('input', refresh);\n",
+"  input.addEventListener('focus', refresh);\n",
+"  input.addEventListener('blur', function () { setTimeout(close, 120); });\n",
+"  input.addEventListener('keydown', function (e) {\n",
+"    if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) refresh(); active = Math.min(items.length - 1, active + 1); paint(); }\n",
+"    else if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(0, active - 1); paint(); }\n",
+"    else if (e.key === 'Enter') { e.preventDefault(); if (!items.length) refresh(); const x = items[active >= 0 ? active : 0]; if (x) choose(x); }\n",
+"    else if (e.key === 'Escape') close();\n",
+"  });\n",
+"  wrap.input = input;\n",
+"  return wrap;\n",
+"}\n",
+"\n",
+"/* ---------- custom exercise modal ---------- */\n",
+"function customModal(name, done, editing) {\n",
+"  const existing = editing ? S.custom.filter(function (c) { return norm(c.name) === norm(name); })[0] : null;\n",
+"  const p = new Set(existing ? existing.p : []);\n",
+"  const s = new Set(existing ? existing.s : []);\n",
+"  let how = existing ? (existing.how || '') : '';\n",
+"  const nameInput = el('input', { class: 'input', type: 'text', id: 'cx-name', value: name || '', readonly: editing ? true : null });\n",
+"  function chipRow(setObj, other, cls) {\n",
+"    const row = el('div', { class: 'chips ' + cls });\n",
+"    Object.keys(MUSCLES).forEach(function (id) {\n",
+"      const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': setObj.has(id) ? 'true' : 'false' }, MUSCLES[id]);\n",
+"      b.addEventListener('click', function () {\n",
+"        if (setObj.has(id)) setObj.delete(id); else { setObj.add(id); other.delete(id); }\n",
+"        refreshRows();\n",
+"      });\n",
+"      b.dataset.id = id;\n",
+"      row.append(b);\n",
+"    });\n",
+"    return row;\n",
+"  }\n",
+"  const rowP = chipRow(p, s, 'pri'), rowS = chipRow(s, p, 'sec');\n",
+"  function refreshRows() {\n",
+"    rowP.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', p.has(b.dataset.id) ? 'true' : 'false'); });\n",
+"    rowS.querySelectorAll('.chip').forEach(function (b) { b.setAttribute('aria-pressed', s.has(b.dataset.id) ? 'true' : 'false'); });\n",
+"  }\n",
+"  const aiMsg = el('div', { class: 'small-note', 'aria-live': 'polite' });\n",
+"  const aiBtn = AIK.get() ? el('button', { class: 'btn small', type: 'button', style: 'justify-self:start', onclick: async function () {\n",
+"    const nm = nameInput.value.trim();\n",
+"    if (!nm) { nameInput.focus(); return; }\n",
+"    aiBtn.disabled = true; aiMsg.textContent = 'Asking AI\u2026';\n",
+"    try {\n",
+"      const d = await sampleFn.json('Exercise: \"' + nm + '\". Reply with only JSON like {\"primary\":[\"ch\"],\"secondary\":[\"fd\",\"tri\"],\"how\":\"One sentence under 160 characters on how to do it.\"}. Allowed muscle ids: ' + MUSCLE_HELP + '. Give 1 to 3 primary and 0 to 3 secondary muscles.', { modelTier: 'quick' });\n",
+"      const ok = function (a) { return (Array.isArray(a) ? a : []).filter(function (i) { return MUSCLES[i]; }); };\n",
+"      const np = ok(d && d.primary), ns = ok(d && d.secondary).filter(function (i) { return np.indexOf(i) === -1; });\n",
+"      if (!np.length) { aiMsg.textContent = 'The AI did not recognise that exercise. Pick the muscles yourself.'; }\n",
+"      else {\n",
+"        p.clear(); s.clear(); np.forEach(function (i) { p.add(i); }); ns.forEach(function (i) { s.add(i); });\n",
+"        if (d && typeof d.how === 'string') how = d.how.slice(0, 220);\n",
+"        refreshRows(); aiMsg.textContent = 'Filled in. Adjust anything that looks wrong, then save.';\n",
+"      }\n",
+"    } catch (e) { aiMsg.textContent = aiErrorText(e); }\n",
+"    aiBtn.disabled = false;\n",
+"  } }, 'Fill in with AI') : null;\n",
+"  const back = el('div', { class: 'backdrop' });\n",
+"  function close() { back.remove(); document.removeEventListener('keydown', onKey); }\n",
+"  function onKey(e) { if (e.key === 'Escape') close(); }\n",
+"  const modal = el('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'cx-title' },\n",
+"    el('h3', { id: 'cx-title', text: editing ? 'Muscles for this exercise' : 'New exercise' }),\n",
+"    el('label', { class: 'small-note', for: 'cx-name' }, 'Name'), nameInput,\n",
+"    el('div', {}, el('div', { class: 'small-note', style: 'margin-bottom:6px' }, 'Main muscles'), rowP),\n",
+"    el('div', {}, el('div', { class: 'small-note', style: 'margin-bottom:6px' }, 'Helping muscles (optional)'), rowS),\n",
+"    aiBtn, aiMsg,\n",
+"    el('div', { class: 'modal-actions' },\n",
+"      el('button', { class: 'btn ghost', type: 'button', onclick: close }, 'Cancel'),\n",
+"      el('button', { class: 'btn primary', type: 'button', onclick: function () {\n",
+"        const nm = nameInput.value.trim().replace(/\\s+/g, ' ');\n",
+"        if (!nm) { nameInput.focus(); return; }\n",
+"        if (existing) { existing.p = Array.from(p); existing.s = Array.from(s); existing.how = how; }\n",
+"        else if (!findEx(nm)) S.custom.push({ name: nm, p: Array.from(p), s: Array.from(s), how: how });\n",
+"        rebuildIndex(); saveCustom(); close();\n",
+"        const canon = findEx(nm) ? findEx(nm).name : nm;\n",
+"        done(canon);\n",
+"      } }, 'Save exercise')));\n",
+"  back.append(modal);\n",
+"  back.addEventListener('mousedown', function (e) { if (e.target === back) close(); });\n",
+"  document.addEventListener('keydown', onKey);\n",
+"  document.body.append(back);\n",
+"  (editing ? rowP.querySelector('.chip') : nameInput).focus();\n",
+"}\n",
+"\n",
+"/* ---------- logging model ---------- */\n",
+"function getLog(date, create) {\n",
+"  if (!S.logs[date] && create) S.logs[date] = { exercises: [] };\n",
+"  return S.logs[date];\n",
+"}\n",
+"function logStats(log) {\n",
+"  let ex = 0, sets = 0, vol = 0;\n",
+"  if (log) log.exercises.forEach(function (e) {\n",
+"    let any = false;\n",
+"    e.sets.forEach(function (st) { const r = num(st.reps); if (r > 0) { sets++; any = true; vol += r * num(st.kg); } });\n",
+"    if (any) ex++;\n",
+"  });\n",
+"  return { ex: ex, sets: sets, vol: Math.round(vol) };\n",
+"}\n",
+"function lastSession(name, beforeDate) {\n",
+"  const n = norm(name);\n",
+"  const keys = Object.keys(S.logs).filter(function (k) { return k \u003c beforeDate; }).sort().reverse();\n",
+"  for (let i = 0; i \u003c keys.length; i++) {\n",
+"    const hit = S.logs[keys[i]].exercises.filter(function (e) { return norm(e.name) === n && e.sets.some(function (s) { return num(s.reps) > 0; }); })[0];\n",
+"    if (hit) return { date: keys[i], sets: hit.sets.filter(function (s) { return num(s.reps) > 0; }) };\n",
+"  }\n",
+"  return null;\n",
+"}\n",
+"function addExercise(name, target) {\n",
+"  const log = getLog(curDate, true);\n",
+"  if (log.exercises.some(function (e) { return norm(e.name) === norm(name); })) { toast(name + ' is already on this day.'); select(name, true); return; }\n",
+"  const count = target ? target.sets : 3;\n",
+"  const ex = { name: name, sets: [] };\n",
+"  if (target) ex.target = target;\n",
+"  for (let i = 0; i \u003c count; i++) ex.sets.push({ reps: '', kg: '' });\n",
+"  log.exercises.push(ex);\n",
+"  saveLogSoon(curDate);\n",
+"  select(name, true);\n",
+"  renderToday();\n",
+"}\n",
+"function loadPlan() {\n",
+"  const code = dayCode(parseKey(curDate));\n",
+"  const plan = S.plan[code] || [];\n",
+"  const log = getLog(curDate, true);\n",
+"  let added = 0;\n",
+"  plan.forEach(function (p) {\n",
+"    if (log.exercises.some(function (e) { return norm(e.name) === norm(p.name); })) return;\n",
+"    const ex = { name: p.name, target: { sets: p.sets, reps: p.reps }, sets: [] };\n",
+"    for (let i = 0; i \u003c p.sets; i++) ex.sets.push({ reps: '', kg: '' });\n",
+"    log.exercises.push(ex); added++;\n",
+"  });\n",
+"  if (added) saveLogSoon(curDate);\n",
+"  if (log.exercises.length) select(log.exercises[0].name);\n",
+"  renderToday();\n",
+"}\n",
+"function placeholders(ex, i, last) {\n",
+"  let reps = '', kg = '';\n",
+"  if (last && last.sets[i]) { reps = last.sets[i].reps; kg = last.sets[i].kg; }\n",
+"  else if (last && last.sets.length) { const l = last.sets[last.sets.length - 1]; reps = l.reps; kg = l.kg; }\n",
+"  if (!reps && ex.target) reps = String(ex.target.reps).split('-').pop();\n",
+"  if (!kg) for (let j = i - 1; j >= 0; j--) if (ex.sets[j] && ex.sets[j].kg) { kg = ex.sets[j].kg; break; }\n",
+"  return { reps: reps ? String(reps) : 'reps', kg: kg ? String(kg) : 'kg' };\n",
+"}\n",
+"\n",
+"/* ---------- ready-made plan: 6-Day PPL from the user's PDF ---------- */\n",
+"const PPL_PUSH = [['Incline Dumbbell Press', 3, '8-12'], ['Machine Chest Press', 3, '8-12'], ['Pec Deck', 3, '10-12'], ['Machine Shoulder Press', 3, '8-12'], ['Lateral Raise', 4, '12-15'], ['Triceps Pushdown', 3, '10-12']];\n",
+"const PPL_PULL = [['Lat Pulldown', 3, '8-12'], ['Chest-Supported Row', 3, '8-12'], ['Rear Delt Fly', 3, '12-15'], ['Preacher Curl', 3, '10-12'], ['Hammer Curl', 3, '10-12']];\n",
+"const PPL_LEGS = [['Leg Press', 3, '8-10'], ['Leg Extension', 3, '12-15'], ['Leg Curl', 3, '10-12'], ['Seated Calf Raise', 4, '15-20'], ['Hanging Leg Raise', 3, '12-15']];\n",
+"const PPL = { Mon: PPL_PUSH, Tue: PPL_PULL, Wed: PPL_LEGS, Thu: PPL_PUSH, Fri: PPL_PULL, Sat: PPL_LEGS, Sun: [] };\n",
+"const PPL_LABELS = { Mon: 'Push', Tue: 'Pull', Wed: 'Legs & core', Thu: 'Push', Fri: 'Pull', Sat: 'Legs & core', Sun: '' };\n",
+"function planIsEmpty() { return !DAYS.some(function (d) { return (S.plan[d] || []).length; }); }\n",
+"function applyPPL() {\n",
+"  DAYS.forEach(function (d) {\n",
+"    S.plan[d] = PPL[d].map(function (x) { const it = findEx(x[0]); return { name: it ? it.name : x[0], sets: x[1], reps: x[2] }; });\n",
+"    S.labels[d] = PPL_LABELS[d];\n",
+"  });\n",
+"  savePlan(); toast('6-Day PPL plan added to your weekly plan.'); renderAll();\n",
+"}\n",
+"function pplCard() {\n",
+"  let armed = false;\n",
+"  const btn = el('button', { class: 'btn primary', type: 'button', id: 'ppl-use', onclick: function () {\n",
+"    if (!planIsEmpty() && !armed) {\n",
+"      armed = true; btn.textContent = 'Tap again to replace my current plan';\n",
+"      setTimeout(function () { armed = false; btn.textContent = 'Use this plan'; }, 3500); return;\n",
+"    }\n",
+"    applyPPL();\n",
+"  } }, 'Use this plan');\n",
+"  return el('div', { class: 'card', style: 'margin-bottom:12px' },\n",
+"    el('div', { class: 'eyebrow', text: 'Ready-made plan' }),\n",
+"    el('h3', { style: 'margin:8px 0 4px;font:700 20px/1.1 var(--font-display)', text: '6-Day PPL Hybrid' }),\n",
+"    el('p', { class: 'small-note', style: 'margin:0 0 10px', text: 'From your PG & Gym Master Plan: Push on Monday and Thursday, Pull on Tuesday and Friday, Legs & core on Wednesday and Saturday, Sunday rest. 16 exercises with your sets and reps. Replaces the days in your weekly plan.' }),\n",
+"    btn);\n",
+"}\n",
+"\n",
+"/* ---------- Today tab ---------- */\n",
+"function renderToday() {\n",
+"  const root = $('#tab-today');\n",
+"  root.replaceChildren();\n",
+"  const dObj = parseKey(curDate);\n",
+"  const code = dayCode(dObj);\n",
+"  const log = getLog(curDate, false);\n",
+"  function shift(n) { const d = parseKey(curDate); d.setDate(d.getDate() + n); curDate = dkey(d); renderToday(); }\n",
+"\n",
+"  root.append(\n",
+"    el('div', { class: 'datebar' },\n",
+"      el('button', { class: 'icon-btn', 'aria-label': 'Previous day', onclick: function () { shift(-1); } }, '\u2039'),\n",
+"      el('input', { class: 'input', type: 'date', id: 'date-input', 'aria-label': 'Workout date', value: curDate, onchange: function (e) { if (e.target.value) { curDate = e.target.value; renderToday(); } } }),\n",
+"      el('button', { class: 'icon-btn', 'aria-label': 'Next day', onclick: function () { shift(1); } }, '\u203a'),\n",
+"      curDate !== dkey(new Date()) ? el('button', { class: 'btn ghost small', onclick: function () { curDate = dkey(new Date()); renderToday(); } }, 'Jump to today') : null),\n",
+"    el('div', { class: 'dateline', text: fmtDate(dObj) }));\n",
+"\n",
+"  const plan = S.plan[code] || [];\n",
+"  const missing = plan.filter(function (p) { return !(log && log.exercises.some(function (e) { return norm(e.name) === norm(p.name); })); });\n",
+"  if (missing.length) {\n",
+"    root.append(el('div', { class: 'banner' },\n",
+"      el('div', {}, el('strong', { text: DAY_LONG[code] + ' plan' + (S.labels[code] ? ' \u00b7 ' + S.labels[code] : '') }), el('span', { class: 'muted', text: ' \u00b7 ' + missing.length + (missing.length === 1 ? ' exercise' : ' exercises') + ' waiting' })),\n",
+"      el('button', { class: 'btn primary small', onclick: loadPlan }, 'Load plan')));\n",
+"  }\n",
+"\n",
+"  if (planIsEmpty()) {\n",
+"    root.append(el('div', { class: 'banner' },\n",
+"      el('div', {}, el('strong', { text: 'No weekly plan yet' }), el('span', { class: 'muted', text: ' \u00b7 use your 6-Day PPL plan' })),\n",
+"      el('button', { class: 'btn primary small', id: 'ppl-today', onclick: applyPPL }, 'Use PPL plan')));\n",
+"  }\n",
+"  const combo = makeCombo('Search exercises, e.g. incline press', function (name) { addExercise(name, null); }, 'add-ex');\n",
+"  root.append(el('div', { class: 'addrow' }, combo));\n",
+"\n",
+"  const stack = el('div', { class: 'stack' });\n",
+"  if (!log || !log.exercises.length) {\n",
+"    const chips = el('div', { class: 'chips' });\n",
+"    ['Incline Dumbbell Press', 'Barbell Squat', 'Lat Pulldown', 'Barbell Curl'].forEach(function (n) {\n",
+"      chips.append(el('button', { class: 'chip', type: 'button', onclick: function () { addExercise(n, null); } }, '+ ' + n));\n",
+"    });\n",
+"    stack.append(el('div', { class: 'empty' },\n",
+"      el('div', { text: 'Nothing logged for this day yet.' }),\n",
+"      el('div', { class: 'small-note', style: 'margin-top:4px', text: 'Search above, or start with one of these.' }), chips));\n",
+"  } else {\n",
+"    log.exercises.forEach(function (ex, idx) { stack.append(exCard(ex, idx, log)); });\n",
+"  }\n",
+"  root.append(stack);\n",
+"\n",
+"  const sum = el('div', { class: 'summary', id: 'day-summary' });\n",
+"  root.append(sum);\n",
+"  updateSummary();\n",
+"}\n",
+"function updateSummary() {\n",
+"  const sum = $('#day-summary');\n",
+"  if (!sum) return;\n",
+"  const st = logStats(getLog(curDate, false));\n",
+"  sum.replaceChildren(\n",
+"    el('div', { class: 'stat' }, el('b', { text: st.ex }), el('span', { text: 'exercises' })),\n",
+"    el('div', { class: 'stat' }, el('b', { text: st.sets }), el('span', { text: 'sets logged' })),\n",
+"    el('div', { class: 'stat' }, el('b', { text: st.vol.toLocaleString() }), el('span', { text: 'kg volume' })));\n",
+"}\n",
+"function exCard(ex, idx, log) {\n",
+"  const info = findEx(ex.name);\n",
+"  const last = lastSession(ex.name, curDate);\n",
+"  const meta = [];\n",
+"  if (info && info.p.length) meta.push(muscleNames(info.p).join(' \u00b7 '));\n",
+"  if (ex.target) meta.push('Target ' + ex.target.sets + ' \u00d7 ' + ex.target.reps);\n",
+"  const lastText = last ? 'Last time: ' + last.sets.map(function (s, n) { return 'Set ' + (n + 1) + ': ' + (num(s.kg) ? s.kg + ' kg \u00d7 ' : '') + s.reps; }).join('  \u00b7  ') : '';\n",
+"  const card = el('div', { class: 'card ex-card', 'data-idx': idx });\n",
+"  card.append(el('div', { class: 'ex-head' },\n",
+"    el('div', {},\n",
+"      el('button', { class: 'ex-name', onclick: function () { select(ex.name, true); } }, ex.name),\n",
+"      meta.length ? el('div', { class: 'ex-meta', text: meta.join('  \u00b7  ') }) : null,\n",
+"      lastText ? el('div', { class: 'ex-meta', text: lastText }) : null),\n",
+"    el('button', { class: 'icon-btn', title: 'Remove exercise', 'aria-label': 'Remove ' + ex.name, onclick: function () {\n",
+"      const removed = log.exercises.splice(idx, 1)[0];\n",
+"      saveLogSoon(curDate); renderToday();\n",
+"      toast('Removed ' + removed.name + '.', { label: 'Undo', fn: function () { log.exercises.splice(idx, 0, removed); saveLogSoon(curDate); renderToday(); } });\n",
+"    } }, '\u00d7')));\n",
+"  const sets = el('div', { class: 'sets' });\n",
+"  sets.append(el('div', { class: 'set-labels' }, el('span', { style: 'text-align:center', text: 'Set' }), el('span', { style: 'text-align:center', text: 'Weight (kg)' }), el('span', { style: 'text-align:center', text: 'Reps' }), el('span')));\n",
+"  ex.sets.forEach(function (st, i) {\n",
+"    const ph = placeholders(ex, i, last);\n",
+"    const row = el('div', { class: 'set-row' + (num(st.reps) > 0 ? ' filled' : '') });\n",
+"    const reps = el('input', { class: 'input', type: 'number', inputmode: 'numeric', min: '0', placeholder: ph.reps, value: st.reps, 'aria-label': ex.name + ' set ' + (i + 1) + ' reps' });\n",
+"    const kg = el('input', { class: 'input', type: 'number', inputmode: 'decimal', min: '0', step: '0.5', placeholder: ph.kg, value: st.kg, 'aria-label': ex.name + ' set ' + (i + 1) + ' weight in kilograms' });\n",
+"    reps.addEventListener('input', function () { st.reps = reps.value; row.classList.toggle('filled', num(st.reps) > 0); saveLogSoon(curDate); updateSummary(); });\n",
+"    kg.addEventListener('input', function () { st.kg = kg.value; saveLogSoon(curDate); updateSummary(); });\n",
+"    row.append(el('div', { class: 'set-no', text: i + 1 }), kg, reps,\n",
+"      el('button', { class: 'icon-btn', 'aria-label': 'Delete set ' + (i + 1), title: 'Delete set', onclick: function () {\n",
+"        ex.sets.splice(i, 1); saveLogSoon(curDate); renderToday();\n",
+"      } }, '\u00d7'));\n",
+"    sets.append(row);\n",
+"  });\n",
+"  card.append(sets);\n",
+"  card.append(el('div', { class: 'ex-foot' },\n",
+"    el('button', { class: 'btn small', onclick: function () {\n",
+"      ex.sets.push({ reps: '', kg: '' }); saveLogSoon(curDate); renderToday();\n",
+"      const c = document.querySelector('.ex-card[data-idx=\"' + idx + '\"] .set-row:last-of-type input');\n",
+"      if (c) c.focus();\n",
+"    } }, '+ Add set')));\n",
+"  return card;\n",
+"}\n",
+"\n",
+"/* ---------- Plan tab ---------- */\n",
+"let planDay = dayCode(new Date());\n",
+"let planPick = '';\n",
+"function renderPlan() {\n",
+"  const root = $('#tab-plan');\n",
+"  root.replaceChildren();\n",
+"  const daySel = el('select', { class: 'input', id: 'plan-day', onchange: function (e) { planDay = e.target.value; } });\n",
+"  DAYS.forEach(function (d) { daySel.append(el('option', { value: d, selected: d === planDay ? true : null }, DAY_LONG[d])); });\n",
+"  const setsIn = el('input', { class: 'input', type: 'number', min: '1', max: '12', value: '3', id: 'plan-sets' });\n",
+"  const repsIn = el('input', { class: 'input', type: 'text', value: '10', id: 'plan-reps' });\n",
+"  const combo = makeCombo('Exercise', function (name) { planPick = name; combo.input.value = name; }, 'plan-ex');\n",
+"  combo.style.flex = 'none';\n",
+"  function addToPlan() {\n",
+"    const typed = combo.input.value.trim();\n",
+"    const name = planPick && norm(planPick) === norm(typed) ? planPick : (findEx(typed) ? findEx(typed).name : null);\n",
+"    if (!name) {\n",
+"      if (typed) customModal(typed, function (n) { planPick = n; combo.input.value = n; addToPlan(); });\n",
+"      else combo.input.focus();\n",
+"      return;\n",
+"    }\n",
+"    const sets = Math.max(1, Math.min(12, parseInt(setsIn.value, 10) || 3));\n",
+"    S.plan[planDay].push({ name: name, sets: sets, reps: repsIn.value.trim() || '10' });\n",
+"    planPick = ''; savePlan(); select(name); renderPlan();\n",
+"    toast('Added ' + name + ' to ' + DAY_LONG[planDay] + '.');\n",
+"  }\n",
+"  root.append(el('div', { class: 'card' },\n",
+"    el('div', { class: 'eyebrow', text: 'Add to your weekly plan' }),\n",
+"    el('div', { class: 'form-grid', style: 'margin-top:10px' },\n",
+"      el('label', {}, 'Day', daySel),\n",
+"      el('label', { class: 'span2' }, 'Exercise', combo),\n",
+"      el('label', {}, 'Sets', setsIn),\n",
+"      el('label', {}, 'Reps', repsIn),\n",
+"      el('button', { class: 'btn primary', onclick: addToPlan }, 'Add'))));\n",
+"\n",
+"  root.append(pplCard());\n",
+"  root.append(importCard());\n",
+"\n",
+"  const grid = el('div', { class: 'plan-grid' });\n",
+"  const today = dayCode(new Date());\n",
+"  DAYS.forEach(function (d) {\n",
+"    const items = S.plan[d] || [];\n",
+"    const card = el('div', { class: 'card day-card' },\n",
+"      el('h3', {}, DAY_LONG[d], d === today ? el('span', { class: 'badge', text: 'Today' }) : null));\n",
+"    if (S.labels[d] && items.length) card.append(el('div', { class: 'small-note', style: 'margin:-2px 0 6px', text: S.labels[d] }));\n",
+"    if (!items.length) card.append(el('div', { class: 'rest', text: 'Nothing planned.' }));\n",
+"    items.forEach(function (it, i) {\n",
+"      const sets = el('input', { class: 'input', type: 'number', min: '1', max: '12', value: it.sets, 'aria-label': it.name + ' sets' });\n",
+"      const reps = el('input', { class: 'input reps', type: 'text', value: it.reps, 'aria-label': it.name + ' reps' });\n",
+"      sets.addEventListener('input', function () { it.sets = Math.max(1, Math.min(12, parseInt(sets.value, 10) || 1)); savePlan(); });\n",
+"      reps.addEventListener('input', function () { it.reps = reps.value.trim() || '10'; savePlan(); });\n",
+"      function move(dir) { const j = i + dir; const t = items[i]; items[i] = items[j]; items[j] = t; savePlan(); renderPlan(); }\n",
+"      card.append(el('div', { class: 'plan-item' },\n",
+"        el('div', { class: 'pi-top' }, el('span', { class: 'pv-no', text: i + 1 }),\n",
+"          el('button', { class: 'nm', onclick: function () { select(it.name, true); } }, it.name)),\n",
+"        el('div', { class: 'ctl' }, sets, '\u00d7', reps,\n",
+"          el('span', { style: 'flex:1' }),\n",
+"          i > 0 ? el('button', { class: 'icon-btn', 'aria-label': 'Move ' + it.name + ' up', onclick: function () { move(-1); } }, '\u2191') : null,\n",
+"          i \u003c items.length - 1 ? el('button', { class: 'icon-btn', 'aria-label': 'Move ' + it.name + ' down', onclick: function () { move(1); } }, '\u2193') : null,\n",
+"          el('button', { class: 'icon-btn', 'aria-label': 'Remove ' + it.name + ' from plan', onclick: function () { items.splice(i, 1); savePlan(); renderPlan(); } }, '\u00d7'))));\n",
+"    });\n",
+"    grid.append(card);\n",
+"  });\n",
+"  root.append(grid);\n",
+"}\n",
+"let importCtl = null;\n",
+"const MUSCLE_HELP = Object.keys(MUSCLES).map(function (k) { return k + ' ' + MUSCLES[k].toLowerCase(); }).join(', ');\n",
+"function friendly(msg) { const e = new Error(msg); e.friendly = true; return e; }\n",
+"\n",
+"function planPrompt(nImages, text, part, parts) {\n",
+"  let s = 'You are reading a gym workout plan' + (nImages ? ' from the attached file' + (nImages > 1 ? 's' : '') : '') +\n",
+"    (text ? (nImages ? ' and the text extracted from the same file (the text may be incomplete or jumbled)' : ' from the text below') : '') + '.';\n",
+"  if (parts > 1) s += ' This is part ' + (part + 1) + ' of ' + parts + ' of the same plan.';\n",
+"  if (nImages > 1) s += ' The images are pages, or halves of pages, in order. Consecutive images may overlap a little, so list each exercise only once.';\n",
+"  s += '\\n\\nReply with only JSON in this shape:\\n' +\n",
+"    '{\"days\":{\"Mon\":{\"label\":\"Chest and triceps\",\"exercises\":[{\"name\":\"Incline Dumbbell Press\",\"sets\":4,\"reps\":\"8-10\",\"primary\":[\"ch\"],\"secondary\":[\"fd\",\"tri\"],\"how\":\"One sentence on how to do it.\"}]}}}\\n\\nRules:\\n' +\n",
+"    '- Day keys are Mon, Tue, Wed, Thu, Fri, Sat, Sun. Use the weekday written in the plan. If the plan uses Day 1, Day 2 and so on, assign them to Mon, Tue, Wed in order. Leave out rest days.\\n' +\n",
+"    '- label is the focus of that day if the plan names one, otherwise an empty string.\\n' +\n",
+"    '- List exercises in the exact order they appear in the plan, top to bottom.\\n' +\n",
+"    '- sets is a number (use 3 if not stated). reps is a string such as \"10\" or \"8-12\" (use \"10\" if not stated). For timed exercises put the time in reps, like \"45s\".\\n' +\n",
+"    '- name is the standard exercise name written out clearly (DB means Dumbbell, BB means Barbell).\\n' +\n",
+"    '- primary and secondary may only use these muscle ids: ' + MUSCLE_HELP + '. Give 1 to 3 primary and 0 to 3 secondary.\\n' +\n",
+"    '- The file may also hold diet plans, meals, nutrition, supplements, cardio notes, body measurements, tips or other pages. Ignore all of that. Only list exercises that belong to a training day, and leave out any day with no exercises.\\n' +\n",
+"    '- how is one plain sentence under 160 characters on how to do the exercise.\\n' +\n",
+"    '- Skip warm-up notes, stretching notes and anything that is not a named exercise.';\n",
+"  if (text) s += '\\n\\nExtracted text:\\n' + text.slice(0, 12000);\n",
+"  return s;\n",
+"}\n",
+"function cleanItem(x) {\n",
+"  if (!x || typeof x.name !== 'string') return null;\n",
+"  const raw = cleanName(x.name);\n",
+"  if (!raw || raw.length > 60) return null;\n",
+"  const hit = matchStrict(raw, INDEX);\n",
+"  const ok = function (a) { return (Array.isArray(a) ? a : []).filter(function (i) { return MUSCLES[i]; }).slice(0, 4); };\n",
+"  const p = ok(x.primary);\n",
+"  return {\n",
+"    name: hit ? hit.name : raw,\n",
+"    sets: Math.max(1, Math.min(12, parseInt(x.sets, 10) || 3)),\n",
+"    reps: String(x.reps == null || x.reps === '' ? '10' : x.reps).replace(/\\s+/g, '').slice(0, 12),\n",
+"    known: !!hit,\n",
+"    p: p,\n",
+"    s: ok(x.secondary).filter(function (i) { return p.indexOf(i) === -1; }),\n",
+"    how: typeof x.how === 'string' ? x.how.slice(0, 220) : ''\n",
+"  };\n",
+"}\n",
+"async function aiReadPlan(blobs, text, lim, signal, progress) {\n",
+"  const max = lim && lim.images ? lim.images.maxCount : 0;\n",
+"  const groups = [];\n",
+"  if (blobs.length && max) for (let i = 0; i \u003c blobs.length; i += max) groups.push(blobs.slice(i, i + max));\n",
+"  else groups.push([]);\n",
+"  const merged = {}, labels = {};\n",
+"  for (let g = 0; g \u003c groups.length; g++) {\n",
+"    progress('AI is reading your plan' + (groups.length > 1 ? ' (part ' + (g + 1) + ' of ' + groups.length + ')' : '') + '. This can take up to a minute\u2026');\n",
+"    const opts = { modelTier: 'default', cache: false, signal: signal };\n",
+"    if (groups[g].length) opts.images = groups[g];\n",
+"    const data = await sampleFn.json(planPrompt(groups[g].length, text, g, groups.length), opts);\n",
+"    const days = data && typeof data === 'object' ? (data.days || data) : null;\n",
+"    DAYS.forEach(function (d) {\n",
+"      const v = days && days[d];\n",
+"      if (!v) return;\n",
+"      const list = Array.isArray(v) ? v : v.exercises;\n",
+"      if (!Array.isArray(list)) return;\n",
+"      if (!Array.isArray(v) && typeof v.label === 'string' && v.label.trim() && !labels[d]) labels[d] = v.label.trim().slice(0, 40);\n",
+"      list.forEach(function (x) {\n",
+"        const it = cleanItem(x);\n",
+"        if (!it) return;\n",
+"        const arr = merged[d] || (merged[d] = []);\n",
+"        if (arr.length && norm(arr[arr.length - 1].name) === norm(it.name)) return;\n",
+"        arr.push(it);\n",
+"      });\n",
+"    });\n",
+"  }\n",
+"  let count = 0;\n",
+"  Object.keys(merged).forEach(function (d) { count += merged[d].length; });\n",
+"  return { days: merged, labels: labels, count: count, mode: 'weekday' };\n",
+"}\n",
+"function aiErrorText(err) {\n",
+"  const c = err && err.code;\n",
+"  if (c === 'no_key') return 'Add your free AI key first.';\n",
+"  if (c === 'bad_key') return 'Google rejected your AI key. Remove it and add it again.';\n",
+"  if (c === 'rate_limited') return 'The AI is busy, or your free limit was reached. Try again in a minute.';\n",
+"  if (c === 'network') return 'Could not reach the AI. Check your internet.';\n",
+"  if (c === 'too_big') return 'That file is too big for the AI scanner (limit about 18 MB).';\n",
+"  if (c === 'blocked') return 'The AI declined to read that file.';\n",
+"  if (c === 'image_rejected' || c === 'images_unavailable') return 'The AI could not use that file.';\n",
+"  if (c === 'invalid_json') return 'The AI\u2019s answer could not be read. Try again.';\n",
+"  return 'The AI could not read the plan this time.';\n",
+"}\n",
+"\n",
+"function importCard() {\n",
+"  const card = el('div', { class: 'card', style: 'margin-top:12px' });\n",
+"  const msg = el('div', { class: 'small-note', id: 'imp-msg', 'aria-live': 'polite', style: 'margin-top:10px' });\n",
+"  const file = el('input', { type: 'file', accept: 'application/pdf,.pdf,image/jpeg,image/png,image/webp,image/gif,.txt,text/plain', id: 'imp-file', style: 'display:none' });\n",
+"  const pick = el('button', { class: 'btn primary', type: 'button', onclick: function () { file.click(); } }, 'Upload PDF or photo');\n",
+"  const cancel = el('button', { class: 'btn ghost', type: 'button', hidden: true, onclick: function () { if (importCtl) importCtl.abort(); } }, 'Cancel');\n",
+"  const area = el('textarea', { class: 'input', id: 'imp-text', placeholder: 'Monday\\nIncline Dumbbell Press 4 x 10\\nLateral Raise 3 x 15\\n\\nTuesday\\n\u2026' });\n",
+"  const readText = el('button', { class: 'btn', type: 'button', onclick: function () {\n",
+"    if (!area.value.trim()) { msg.textContent = 'Paste your plan text first.'; return; }\n",
+"    runImport(null, area.value);\n",
+"  } }, 'Read pasted text');\n",
+"  function busy(b) { pick.disabled = b; readText.disabled = b; cancel.hidden = !b; }\n",
+"\n",
+"  async function runImport(f, pasted) {\n",
+"    const ctl = new AbortController();\n",
+"    importCtl = ctl; busy(true); importPreview = null; renderPreview();\n",
+"    let text = pasted || '', blobs = [], lim = null, isPdf = false;\n",
+"    try {\n",
+"      if (sampleFn) lim = await sampleFn.limits().catch(function () { return null; });\n",
+"      const canImg = !!(lim && lim.images);\n",
+"      if (f) {\n",
+"        if (/^image\\//.test(f.type)) {\n",
+"          if (!canImg) throw friendly('Reading photos needs the AI scanner. Add your free AI key above, or paste the text instead.');\n",
+"          blobs = [f];\n",
+"        } else if (/\\.txt$/i.test(f.name) || f.type === 'text/plain') {\n",
+"          text = await f.text();\n",
+"        } else if (canImg) {\n",
+"          blobs = [f]; isPdf = true;\n",
+"        } else {\n",
+"          msg.textContent = 'Opening ' + f.name + '\u2026';\n",
+"          let pdf;\n",
+"          try {\n",
+"            await loadPdfJs();\n",
+"            pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;\n",
+"          } catch (e) { throw friendly('Could not open that PDF here. Try uploading a screenshot or photo of the plan instead.'); }\n",
+"          text = await pdfText(pdf).catch(function () { return ''; });\n",
+"          if (canImg) {\n",
+"            msg.textContent = 'Preparing pages\u2026';\n",
+"            try { blobs = await pdfToImages(pdf, lim.images); }\n",
+"            catch (e) { if (!text.trim()) throw friendly('Could not turn the PDF pages into images here. Try a screenshot or photo of the plan instead.'); }\n",
+"          }\n",
+"        }\n",
+"      }\n",
+"      let result = null, note = '';\n",
+"      if (canImg && (blobs.length || text.trim())) {\n",
+"        try { result = await aiReadPlan(blobs, text, lim, ctl.signal, function (m) { msg.textContent = m; }); }\n",
+"        catch (err) {\n",
+"          if (err && err.code === 'cancelled') { msg.textContent = 'Cancelled.'; return; }\n",
+"          note = aiErrorText(err);\n",
+"          if (!text.trim() && isPdf) {\n",
+"            try { await loadPdfJs(); const pdf = await window.pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; text = await pdfText(pdf); } catch (e2) {}\n",
+"          }\n",
+"          if (!text.trim()) { msg.textContent = note; return; }\n",
+"          note += ' Used basic text reading instead.';\n",
+"        }\n",
+"      } else if (!canImg && !text.trim()) {\n",
+"        throw friendly('This file has no readable text. Add your free AI key above so the AI can read it, or paste the text.');\n",
+"      }\n",
+"      if ((!result || !result.count) && text.trim()) {\n",
+"        const r = parsePlanText(text, INDEX);\n",
+"        if (r.count) result = { days: r.days, labels: r.labels || {}, count: r.count, mode: r.mode };\n",
+"      }\n",
+"      if (!result || !result.count) {\n",
+"        if (text.trim()) {\n",
+"          area.value = text.trim().slice(0, 20000);\n",
+"          const dt = card.querySelector('details'); if (dt) dt.open = true;\n",
+"          msg.textContent = (note ? note + ' ' : '') + 'I could not find exercises and days in that file, so the text I read is now in the box below. Put each day name (Monday, Tuesday, and so on) on its own line, then each exercise on its own line like \"Bench Press 4 x 10\", and tap Read pasted text.';\n",
+"        } else msg.textContent = note || 'No exercises found in that file.';\n",
+"        return;\n",
+"      }\n",
+"      if (note) result.note = note;\n",
+"      importPreview = result; msg.textContent = ''; renderPreview();\n",
+"    } catch (e) {\n",
+"      msg.textContent = e && e.friendly ? e.message : 'Something went wrong reading that file. Try again, or paste the text.';\n",
+"    } finally {\n",
+"      busy(false); importCtl = null; file.value = '';\n",
+"    }\n",
+"  }\n",
+"  file.addEventListener('change', function () { const f = file.files && file.files[0]; if (f) runImport(f, ''); });\n",
+"\n",
+"  const keyBox = el('div', { style: 'margin:0 0 12px' });\n",
+"  (function paintKey() {\n",
+"    if (AIK.get()) {\n",
+"      keyBox.append(el('div', { class: 'small-note', text: 'AI scanner is on. Your key stays on this device only.' }),\n",
+"        el('button', { class: 'btn ghost small', type: 'button', style: 'margin-top:6px', onclick: function () { AIK.set(''); renderPlan(); } }, 'Remove AI key'));\n",
+"      return;\n",
+"    }\n",
+"    const inp = el('input', { class: 'input', type: 'password', id: 'ai-key', placeholder: 'Paste your AI key here', autocomplete: 'off', style: 'margin-top:8px' });\n",
+"    const kmsg = el('div', { class: 'small-note', id: 'ai-key-msg', 'aria-live': 'polite', style: 'margin-top:6px' });\n",
+"    const saveK = el('button', { class: 'btn primary small', type: 'button', style: 'margin-top:8px', onclick: async function () {\n",
+"      const k = inp.value.trim();\n",
+"      if (k.length \u003c 20 || /\\s/.test(k)) { kmsg.textContent = 'That does not look like a key. Copy the whole key and paste it again.'; return; }\n",
+"      saveK.disabled = true; kmsg.textContent = 'Checking the key\u2026';\n",
+"      const r = await AIK.check(k);\n",
+"      if (r === 'bad') { kmsg.textContent = 'Google rejected that key. Check that you copied all of it.'; saveK.disabled = false; return; }\n",
+"      AIK.set(k); renderPlan();\n",
+"      toast(r === 'ok' ? 'AI scanner is on.' : 'Key saved. It could not be checked right now.');\n",
+"    } }, 'Save key');\n",
+"    keyBox.append(el('details', { open: true },\n",
+"      el('summary', { class: 'small-note', style: 'cursor:pointer', text: 'Turn on the AI scanner (free, one time)' }),\n",
+"      el('ol', { class: 'small-note', style: 'margin:8px 0 0;padding-left:20px' },\n",
+"        el('li', {}, 'Open ', el('a', { href: 'https://aistudio.google.com/apikey', target: '_blank', rel: 'noopener', style: 'color:var(--accent)' }, 'aistudio.google.com/apikey'), ' and sign in with your Google account.'),\n",
+"        el('li', {}, 'Tap \u201cCreate API key\u201d.'),\n",
+"        el('li', {}, 'Copy the key and paste it below.')),\n",
+"      inp, saveK, kmsg,\n",
+"      el('div', { class: 'small-note', style: 'margin-top:8px', text: 'Files you scan are sent to Google to be read. Do not scan anything you would not want sent.' })));\n",
+"  })();\n",
+"  card.append(\n",
+"    el('div', { class: 'eyebrow', text: 'Import your plan' }),\n",
+"    el('p', { class: 'small-note', style: 'margin:8px 0 12px', text: AIK.get()\n",
+"      ? 'Upload your plan as a PDF or a photo. The AI reads it, ignores diet plans and other pages, and puts each exercise on the right day.'\n",
+"      : 'Upload a PDF or paste text. Without the AI scanner, only simple typed plans can be read.' }),\n",
+"    keyBox,\n",
+"    el('div', { class: 'import-row', style: 'margin:0' }, pick, cancel, file),\n",
+"    msg,\n",
+"    el('details', { style: 'margin-top:12px' },\n",
+"      el('summary', { class: 'small-note', style: 'cursor:pointer', text: 'Or paste the plan as text' }),\n",
+"      el('div', { style: 'margin-top:8px' }, area),\n",
+"      el('div', { class: 'import-row' }, readText)),\n",
+"    el('div', { id: 'imp-preview' }));\n",
+"  setTimeout(renderPreview, 0);\n",
+"  return card;\n",
+"}\n",
+"\n",
+"function renderPreview() {\n",
+"  const box = $('#imp-preview');\n",
+"  if (!box) return;\n",
+"  box.replaceChildren();\n",
+"  if (!importPreview) return;\n",
+"  const pv = importPreview;\n",
+"  const nDays = Object.keys(pv.days).length;\n",
+"  const wrap = el('div', { style: 'margin-top:14px' });\n",
+"  wrap.append(el('div', { class: 'eyebrow', text: 'Found ' + pv.count + (pv.count === 1 ? ' exercise' : ' exercises') + ' on ' + nDays + (nDays === 1 ? ' day. ' : ' days. ') + 'Check before adding' }));\n",
+"  if (pv.note) wrap.append(el('div', { class: 'small-note', style: 'margin-top:6px', text: pv.note }));\n",
+"  if (pv.mode === 'daynum') wrap.append(el('div', { class: 'small-note', style: 'margin-top:6px', text: 'Your plan uses \u201cDay 1, Day 2\u2026\u201d, so these are placed on Monday onward.' }));\n",
+"  DAYS.forEach(function (d) {\n",
+"    const items = pv.days[d];\n",
+"    if (!items) return;\n",
+"    const lab = pv.labels && pv.labels[d];\n",
+"    const sec = el('div', { class: 'preview-day' }, el('h4', {}, DAY_LONG[d] + (lab ? ' \u00b7 ' + lab : '')));\n",
+"    items.forEach(function (it, i) {\n",
+"      const info = findEx(it.name);\n",
+"      const p = info ? info.p : (it.p || []);\n",
+"      const row = el('div', { class: 'pv-item' },\n",
+"        el('span', { class: 'pv-no', text: i + 1 }),\n",
+"        el('span', { class: 'grow', text: it.name }),\n",
+"        el('span', { class: 'tag', text: it.sets + ' \u00d7 ' + it.reps }));\n",
+"      if (!p.length) {\n",
+"        row.append(el('button', { class: 'btn small', type: 'button', onclick: function () {\n",
+"          customModal(it.name, function (n) { it.name = n; renderPreview(); });\n",
+"        } }, 'Set muscles'));\n",
+"      } else row.append(el('span', { class: 'tag', text: muscleNames(p).join(', ') }));\n",
+"      row.append(el('button', { class: 'icon-btn', 'aria-label': 'Remove ' + it.name, onclick: function () {\n",
+"        items.splice(i, 1); pv.count--; if (!items.length) delete pv.days[d];\n",
+"        if (!pv.count) importPreview = null;\n",
+"        renderPreview();\n",
+"      } }, '\u00d7'));\n",
+"      sec.append(row);\n",
+"    });\n",
+"    wrap.append(sec);\n",
+"  });\n",
+"  wrap.append(el('div', { class: 'import-row' },\n",
+"    el('button', { class: 'btn primary', type: 'button', onclick: function () {\n",
+"      let n = 0, dcount = 0;\n",
+"      Object.keys(pv.days).forEach(function (d) {\n",
+"        S.plan[d] = pv.days[d].map(function (it) {\n",
+"          if (!findEx(it.name)) { S.custom.push({ name: it.name, p: it.p || [], s: it.s || [], how: it.how || '' }); rebuildIndex(); }\n",
+"          n++;\n",
+"          return { name: findEx(it.name).name, sets: it.sets, reps: it.reps };\n",
+"        });\n",
+"        S.labels[d] = (pv.labels && pv.labels[d]) || '';\n",
+"        dcount++;\n",
+"      });\n",
+"      saveCustom(); savePlan(); importPreview = null;\n",
+"      toast('Plan updated: ' + n + ' exercises across ' + dcount + (dcount === 1 ? ' day.' : ' days.'));\n",
+"      renderAll();\n",
+"    } }, 'Replace these days in my plan'),\n",
+"    el('button', { class: 'btn ghost', type: 'button', onclick: function () { importPreview = null; renderPreview(); } }, 'Discard')));\n",
+"  box.append(wrap);\n",
+"}\n",
+"\n",
+"/* PDF handling (pdf.js is loaded only when needed) */\n",
+"function loadScript(src) {\n",
+"  return new Promise(function (res, rej) {\n",
+"    const s = document.createElement('script');\n",
+"    s.src = src; s.onload = res; s.onerror = function () { rej(new Error('load')); };\n",
+"    document.head.append(s);\n",
+"  });\n",
+"}\n",
+"let pdfReady = null;\n",
+"function loadPdfJs() {\n",
+"  if (!pdfReady) {\n",
+"    const base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';\n",
+"    pdfReady = (async function () {\n",
+"      await loadScript(base + 'pdf.min.js');\n",
+"      await loadScript(base + 'pdf.worker.min.js');\n",
+"      window.pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';\n",
+"    })();\n",
+"    pdfReady.catch(function () { pdfReady = null; });\n",
+"  }\n",
+"  return pdfReady;\n",
+"}\n",
+"async function pdfText(pdf) {\n",
+"  const out = [];\n",
+"  const pages = Math.min(pdf.numPages, 30);\n",
+"  for (let p = 1; p \u003c= pages; p++) {\n",
+"    const page = await pdf.getPage(p);\n",
+"    const tc = await page.getTextContent();\n",
+"    const items = tc.items.filter(function (it) { return typeof it.str === 'string' && it.str.length; })\n",
+"      .map(function (it) { return { s: it.str, x: it.transform[4], y: it.transform[5], w: it.width || 0 }; });\n",
+"    items.sort(function (a, b) { return b.y - a.y || a.x - b.x; });\n",
+"    const rows = [];\n",
+"    items.forEach(function (it) {\n",
+"      const last = rows[rows.length - 1];\n",
+"      if (last && Math.abs(last.y - it.y) \u003c= 3) last.items.push(it);\n",
+"      else rows.push({ y: it.y, items: [it] });\n",
+"    });\n",
+"    rows.forEach(function (r) {\n",
+"      r.items.sort(function (a, b) { return a.x - b.x; });\n",
+"      let line = '', prevEnd = null;\n",
+"      r.items.forEach(function (it) {\n",
+"        if (prevEnd !== null && it.x - prevEnd > 12) line += '  |  '; else if (prevEnd !== null && it.x - prevEnd > 1 && !/^\\s/.test(it.s) && !/\\s$/.test(line)) line += ' ';\n",
+"        line += it.s; prevEnd = it.x + it.w;\n",
+"      });\n",
+"      out.push(line.trim());\n",
+"    });\n",
+"    out.push('');\n",
+"  }\n",
+"  return out.join('\\n');\n",
+"}\n",
+"function toBlob(cv) {\n",
+"  return new Promise(function (res, rej) { cv.toBlob(function (b) { b ? res(b) : rej(new Error('blob')); }, 'image/jpeg', 0.88); });\n",
+"}\n",
+"function cropBlob(cv, y, h) {\n",
+"  const c2 = document.createElement('canvas');\n",
+"  c2.width = cv.width; c2.height = h;\n",
+"  c2.getContext('2d').drawImage(cv, 0, y, cv.width, h, 0, 0, cv.width, h);\n",
+"  return toBlob(c2);\n",
+"}\n",
+"async function pdfToImages(pdf, imgLim) {\n",
+"  const pages = Math.min(pdf.numPages, 12);\n",
+"  const blobs = [];\n",
+"  for (let p = 1; p \u003c= pages; p++) {\n",
+"    const page = await pdf.getPage(p);\n",
+"    const base = page.getViewport({ scale: 1 });\n",
+"    const scale = Math.max(1, Math.min(3, 1700 / base.width));\n",
+"    const vp = page.getViewport({ scale: scale });\n",
+"    const cv = document.createElement('canvas');\n",
+"    cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);\n",
+"    const ctx = cv.getContext('2d');\n",
+"    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);\n",
+"    await page.render({ canvasContext: ctx, viewport: vp }).promise;\n",
+"    if (pages \u003c= 3 && cv.height > cv.width * 1.1) {\n",
+"      const half = Math.ceil(cv.height / 2), ov = Math.round(cv.height * 0.04);\n",
+"      blobs.push(await cropBlob(cv, 0, Math.min(cv.height, half + ov)));\n",
+"      const y2 = Math.max(0, half - ov);\n",
+"      blobs.push(await cropBlob(cv, y2, cv.height - y2));\n",
+"    } else blobs.push(await toBlob(cv));\n",
+"  }\n",
+"  return blobs;\n",
+"}\n",
+"\n",
+"/* ---------- Exercises tab ---------- */\n",
+"let libQuery = '', libMuscle = '';\n",
+"function renderLibrary() {\n",
+"  const root = $('#tab-library');\n",
+"  root.replaceChildren();\n",
+"  const search = el('input', { class: 'input', type: 'search', id: 'lib-q', placeholder: 'Search ' + ALL.length + ' exercises', value: libQuery, 'aria-label': 'Search exercises' });\n",
+"  root.append(search);\n",
+"  const filters = el('div', { class: 'filters', role: 'group', 'aria-label': 'Filter by muscle' });\n",
+"  function fchip(id, label) {\n",
+"    const b = el('button', { type: 'button', class: 'chip', 'aria-pressed': libMuscle === id ? 'true' : 'false' }, label);\n",
+"    b.addEventListener('click', function () { libMuscle = id; renderLibrary(); });\n",
+"    return b;\n",
+"  }\n",
+"  filters.append(fchip('', 'All'));\n",
+"  Object.keys(MUSCLES).forEach(function (id) { filters.append(fchip(id, MUSCLES[id])); });\n",
+"  root.append(filters);\n",
+"  const grid = el('div', { class: 'lib-grid' });\n",
+"  const countEl = el('div', { class: 'small-note', style: 'margin-bottom:10px' });\n",
+"  root.append(countEl, grid);\n",
+"  function paint() {\n",
+"    grid.replaceChildren();\n",
+"    const nq = norm(libQuery);\n",
+"    const list = ALL.filter(function (it) {\n",
+"      if (libMuscle && it.p.indexOf(libMuscle) === -1 && it.s.indexOf(libMuscle) === -1) return false;\n",
+"      if (!nq) return true;\n",
+"      return [it.name].concat(it.aliases).some(function (k) { return norm(k).indexOf(nq) !== -1; });\n",
+"    });\n",
+"    countEl.textContent = list.length + (list.length === 1 ? ' exercise' : ' exercises');\n",
+"    list.forEach(function (it) {\n",
+"      const chips = el('div', { class: 'chips' });\n",
+"      it.p.forEach(function (id) { if (MUSCLES[id]) chips.append(el('span', { class: 'chip hot', text: MUSCLES[id] })); });\n",
+"      it.s.forEach(function (id) { if (MUSCLES[id]) chips.append(el('span', { class: 'chip warm', text: MUSCLES[id] })); });\n",
+"      grid.append(el('div', { class: 'card lib-card' },\n",
+"        el('button', { class: 'nm', type: 'button', onclick: function () { select(it.name, true); } }, it.name),\n",
+"        chips,\n",
+"        it.how ? el('div', { class: 'small-note', text: it.how }) : null,\n",
+"        el('div', {}, el('button', { class: 'btn small', type: 'button', onclick: function () { setTab('today'); addExercise(it.name, null); } }, 'Add to today'))));\n",
+"    });\n",
+"  }\n",
+"  search.addEventListener('input', function () { libQuery = search.value; paint(); });\n",
+"  paint();\n",
+"}\n",
+"\n",
+"/* ---------- History tab ---------- */\n",
+"function renderHistory() {\n",
+"  const root = $('#tab-history');\n",
+"  root.replaceChildren();\n",
+"  const now = new Date();\n",
+"  const start = new Date(now); start.setDate(start.getDate() - 6);\n",
+"  const from = dkey(start), to = dkey(now);\n",
+"  const counts = {};\n",
+"  Object.keys(S.logs).forEach(function (k) {\n",
+"    if (k \u003c from || k > to) return;\n",
+"    S.logs[k].exercises.forEach(function (e) {\n",
+"      const n = e.sets.filter(function (s) { return num(s.reps) > 0; }).length;\n",
+"      const info = findEx(e.name);\n",
+"      if (!n || !info) return;\n",
+"      info.p.forEach(function (id) { if (MUSCLES[id]) counts[id] = (counts[id] || 0) + n; });\n",
+"    });\n",
+"  });\n",
+"  const ids = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; });\n",
+"  const max = ids.length ? counts[ids[0]] : 1;\n",
+"  const bars = el('div', { class: 'bars' });\n",
+"  ids.forEach(function (id) {\n",
+"    bars.append(el('div', { class: 'bar-row' }, el('span', { text: MUSCLES[id] }),\n",
+"      el('div', { class: 'track' }, el('div', { class: 'fill', style: 'width:' + Math.round(counts[id] / max * 100) + '%' })),\n",
+"      el('b', { text: counts[id] })));\n",
+"  });\n",
+"  root.append(el('div', { class: 'card' },\n",
+"    el('div', { class: 'eyebrow', text: 'Sets per muscle \u00b7 last 7 days' }),\n",
+"    el('div', { style: 'margin-top:12px' }, ids.length ? bars : el('div', { class: 'small-note', text: 'Log some sets and your weekly muscle balance shows up here.' }))));\n",
+"\n",
+"  const keys = Object.keys(S.logs).filter(function (k) { return logStats(S.logs[k]).sets > 0; }).sort().reverse();\n",
+"  const list = el('div', { class: 'card', style: 'margin-top:12px' }, el('div', { class: 'eyebrow', text: 'Past workouts' }));\n",
+"  if (!keys.length) list.append(el('div', { class: 'small-note', style: 'margin-top:10px', text: 'No workouts logged yet.' }));\n",
+"  keys.forEach(function (k) {\n",
+"    const st = logStats(S.logs[k]);\n",
+"    const open = !!expanded[k];\n",
+"    const item = el('div', { class: 'h-item' },\n",
+"      el('button', { class: 'h-head', type: 'button', 'aria-expanded': open ? 'true' : 'false', onclick: function () { expanded[k] = !expanded[k]; renderHistory(); } },\n",
+"        el('span', { class: 'dt', text: fmtDate(parseKey(k)) }),\n",
+"        el('span', { class: 'sm', text: st.ex + (st.ex === 1 ? ' exercise' : ' exercises') + ' \u00b7 ' + st.sets + ' sets \u00b7 ' + st.vol.toLocaleString() + ' kg' }),\n",
+"        el('span', { class: 'muted', text: open ? '\u25be' : '\u25b8' })));\n",
+"    if (open) {\n",
+"      const body = el('div', { class: 'h-body' });\n",
+"      S.logs[k].exercises.forEach(function (e) {\n",
+"        const sets = e.sets.filter(function (s) { return num(s.reps) > 0; });\n",
+"        if (!sets.length) return;\n",
+"        body.append(el('div', {}, el('strong', { text: e.name }),\n",
+"          el('div', { class: 'nums', text: sets.map(function (s, i) { return 'Set ' + (i + 1) + ': ' + (num(s.kg) ? s.kg + ' kg \u00d7 ' : '') + s.reps; }).join('  \u00b7  ') })));\n",
+"      });\n",
+"      body.append(el('div', {}, el('button', { class: 'btn small', type: 'button', onclick: function () { curDate = k; setTab('today'); } }, 'Open this day')));\n",
+"      item.append(body);\n",
+"    }\n",
+"    list.append(item);\n",
+"  });\n",
+"  root.append(list);\n",
+"}\n",
+"\n",
+"/* ---------- tabs + start ---------- */\n",
+"function setTab(t) {\n",
+"  tab = t;\n",
+"  document.querySelectorAll('#tabs .tab').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'); });\n",
+"  ['today', 'plan', 'library', 'history'].forEach(function (n) { $('#tab-' + n).hidden = n !== t; });\n",
+"  if (t === 'today') renderToday(); else if (t === 'plan') renderPlan(); else if (t === 'library') renderLibrary(); else renderHistory();\n",
+"}\n",
+"function renderAll() { renderPanel(); renderToday(); renderPlan(); renderLibrary(); renderHistory(); }\n",
+"function loadInto(d) {\n",
+"  DAYS.forEach(function (x) { S.plan[x] = (d.plan && Array.isArray(d.plan[x])) ? d.plan[x] : []; });\n",
+"  S.labels = d.labels || {}; S.custom = d.custom || []; S.logs = d.logs || {};\n",
+"  rebuildIndex();\n",
+"}\n",
+"$('#tabs').addEventListener('click', function (e) { const b = e.target.closest('.tab'); if (b) setTab(b.dataset.tab); });\n",
+"window.__wkReload = async function () {\n",
+"  flushAll();\n",
+"  await Promise.all(Object.keys(chains).map(function (k) { return chains[k]; }));\n",
+"  const d = Store.loadAll();\n",
+"  const same = JSON.stringify({ plan: S.plan, labels: S.labels, custom: S.custom, logs: S.logs }) === JSON.stringify({ plan: d.plan || S.plan, labels: d.labels || {}, custom: d.custom || [], logs: d.logs || {} });\n",
+"  if (same) return;\n",
+"  loadInto(d); renderAll();\n",
+"};\n",
+"loadInto(Store.loadAll());\n",
+"renderAll();\n",
+"setTab('today');\n",
+"})();\n",
+"\u003c/script>\n",
+"\u003c/body>\n",
+"\u003c/html>\n"
+].join("")/*WK-END*/;
+function WKDOC(){return WKSRC}
+
+var syncing=false,pending=false,qt=null;
+function queueSync(){clearTimeout(qt);qt=setTimeout(syncNow,1500)}
+async function syncNow(){
+  if(!AUTH||!fbOn())return;
+  if(syncing){pending=true;return}
+  syncing=true;setStatus('Syncing…');
+  try{
+    for(var n=0;n<3;n++){
+      var tok=await getToken(),g=await fsGet(tok);
+      ensureMeta();
+      var before=JSON.stringify(S),need;
+      if(g.state)need=mergeStates(S,cleanState(g.state));else need=Object.keys(S.m).length>0;
+      if(JSON.stringify(S)!==before){persist();render();wRender();wkRefresh()}
+      if(!need)break;
+      if(await fsPut(tok,g.ut))break;
+      if(n===2){var ce=new Error('CONFLICT');throw ce}
+    }
+    setStatus('Synced at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))
+  }catch(e){
+    if(e.session){clearTimeout(qt);setAuth(null);renderAccount();amsg('Your session expired. Log in again.',true)}
+    else if(e instanceof TypeError||!navigator.onLine)setStatus('Offline. Your changes will sync when you are back online.');
+    else if(e.status===401||e.status===403)setStatus('Cloud storage refused access. The Firestore rules need to allow signed-in users.');
+    else if(e.message==='CONFLICT'){setStatus('Sync was busy. Retrying.');pending=true}
+    else setStatus('Sync failed. Will try again.')}
+  syncing=false;if(pending){pending=false;queueSync()}}
+$('ali').onclick=function(){doAuth('in')};
+$('asu').onclick=function(){doAuth('up')};
+$('apw').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();doAuth('in')}};
+$('afg').onclick=async function(){var em=$('aem').value.trim();if(!em){amsg('Enter your email above first.',true);return}
+  lockAcct(true);try{await idCall('sendOobCode',{requestType:'PASSWORD_RESET',email:em});amsg('Password reset email sent. Check your inbox.',false)}catch(e){amsg(/EMAIL_NOT_FOUND/.test(e.message||'')?'No account with this email.':authErr(e),true)}lockAcct(false)};
+$('asn').onclick=function(){amsg('',false);syncNow()};
+$('alo').onclick=function(){clearTimeout(qt);setAuth(null);renderAccount();amsg('Logged out. Your data stays on this device.',false)};
+$('afbt').onclick=function(){$('afb').hidden=!$('afb').hidden};
+$('afs').onclick=function(){var k=$('afk').value.trim(),p=$('afp').value.trim();if(!k||!p){amsg('Enter both the apiKey and the projectId.',true);return}
+  FB={apiKey:k,projectId:p};try{localStorage.setItem('habit-tracker-fb',JSON.stringify(FB))}catch(e){}amsg('Saved. You can log in now.',false);renderAccount()};
+setInterval(function(){if(AUTH&&!document.hidden)syncNow()},45000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&AUTH)syncNow()});
+window.addEventListener('online',function(){if(AUTH)syncNow()});
+
+tabs();render();renderAccount();if(AUTH&&fbOn())syncNow();
+</script>
+</body>
+</html>
